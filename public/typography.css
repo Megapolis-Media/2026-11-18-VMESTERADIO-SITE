@@ -1,0 +1,91 @@
+/* Tasty Gothic — original client web fonts. Roles, not synthetic weights.
+   Keep film registration and the existing 3D headline silhouette. */
+@font-face{font-family:Tasty;src:url('/assets/fonts/tasty-book.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Tasty;src:url('/assets/fonts/tasty-demi.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+:root{--font-brand:Tasty,Arial,sans-serif;--type-copy:1.125rem;--type-ui:1rem;--type-note:.875rem;--type-small:.8125rem;--type-section:clamp(2rem,3.65vw,3.5rem)}
+html{font-synthesis:none;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{font-family:var(--font-brand);font-size:var(--type-copy);font-weight:400;line-height:1.5;font-kerning:normal}
+button,input,textarea,select{font-family:var(--font-brand);font-synthesis:none}
+b,strong{font-weight:600}
+h1,h2,.brand,.button,#player-label,.event-date,.guest-time,.game-stats b,.participation b{font-family:var(--font-brand);font-weight:900}
+h1,h2{letter-spacing:-.015em;line-height:1.08;text-wrap:balance}
+h2,.guests h2,.leaders h2,.stars h2,.quiz h2,.game-3d h2{font-size:var(--type-section);line-height:1.08}
+h3,.leader h3,.star-person h3,.quiz-question,.shift-order h3{font-family:var(--font-brand);font-weight:600;letter-spacing:0;line-height:1.2}
+.leader h3,.star-person h3{font-size:1.5rem}
+.quiz-question{font-size:1.375rem;line-height:1.4}
+.header nav,.menu-toggle,.header-phone,label,.eyebrow,.game-toolbar button,.grill-action,.game-event,.shift-step,.shift-step b{font-weight:600}
+.header nav,.menu-toggle{font-size:var(--type-ui);line-height:1.35}
+.header-phone small{font-size:var(--type-small);font-weight:400}
+.eyebrow,.game-intro .eyebrow,.prize .eyebrow{font-size:var(--type-note);line-height:1.4;letter-spacing:.04em;color:#c9360d}
+.lead,.prize-details .lead{font-size:1.5rem;line-height:1.4}
+.game-intro .lead,.game-3d .lead{font-size:1.125rem;line-height:1.5}
+.content p:not(.eyebrow):not(.status):not(.lead){text-wrap:pretty}
+label{font-size:var(--type-ui);line-height:1.35}
+.fields>label{display:flex;flex-direction:column;justify-content:flex-end}
+input:not([type=checkbox]),textarea{font-size:1.0625rem;line-height:1.45;font-weight:400}
+input::placeholder,textarea::placeholder{color:#62746b;opacity:1}
+.consent{font-size:var(--type-note);font-weight:400;line-height:1.5}
+.status,.guest span,.leader p,.star-person p,.duration,.game-rules,.game-finale p{font-size:var(--type-note);line-height:1.5}
+.guest b,.empty,.quiz-answer{font-size:var(--type-ui);line-height:1.45}
+.guest-time{font-size:clamp(1.125rem,1.65vw,1.5rem);line-height:1.2;letter-spacing:0}
+.participation a{font-size:var(--type-note);line-height:1.4}
+.participation b{font-size:1.0625rem;letter-spacing:0;line-height:1.2}
+.footnote,.copyright,#legal-copy{font-size:var(--type-small);line-height:1.6;color:#62746b}
+#legal-copy{max-width:100ch;text-wrap:pretty}
+.button{font-size:1.125rem;line-height:1.2;letter-spacing:0}
+#intro-sound,#effects-mute{font-size:var(--type-note);font-weight:400;line-height:1.35}
+body.double-film-active .hero h1{letter-spacing:-.015em;line-height:1.03;text-shadow:.5px .5px #003e2c,1px 1px #003e2c}
+body.double-film-active .hero h1 span{font-size:max(.42em,.875rem);font-weight:900;line-height:1.2;text-shadow:none;letter-spacing:0}
+body.double-film-active .hero .eyebrow{font-size:var(--type-note);font-weight:600;letter-spacing:.025em;line-height:1.35;white-space:normal}
+body.double-film-active .hero .event-date{font-weight:900;letter-spacing:0}
+.double-film-active .player:not(.sticky) #player-label{font-size:clamp(1rem,1.6vw,1.5rem);line-height:1.15;letter-spacing:0}
+.double-film-active .player:not(.sticky) small{font-size:var(--type-small);font-weight:400;line-height:1.35;color:#62746b}
+.shift-step,.shift-step b,.order-line b{font-size:var(--type-note);line-height:1.35;letter-spacing:.025em;color:#62746b}
+.shift-step[data-state=current],.shift-step[data-state=current] b{color:var(--green)}
+.shift-step[data-state=done],.shift-step[data-state=done] b{color:var(--green)}
+.shift-order small,.game-3d .game-stats small{font-family:var(--font-brand);font-size:.75rem;font-weight:600;line-height:1.4;letter-spacing:.025em;color:#62746b}
+.game-3d .game-stats b{font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.order-line b,.event-date,.guest-time,.duration{font-variant-numeric:tabular-nums}
+.game-hint,.game-event,.team-help,.game-toolbar>div button,.game-start-row .text-link,.game-finale button{font-family:var(--font-brand);font-size:var(--type-note);line-height:1.4}
+.team-help,.grill-action,.grill-action b{font-weight:600;letter-spacing:0}
+.game-hint{min-height:2.8em}
+.game-rules>div{font-size:var(--type-ui);line-height:1.5}
+.game-rules small{font-size:var(--type-small)}
+.game-result h3,.quiz-result h3{font-weight:900;line-height:1.1}
+.grill-action b,.grill-marker{font-size:var(--type-small)}
+@media(max-width:700px){
+ :root{--type-copy:1rem;--type-section:clamp(2rem,8.4vw,2.5rem)}
+ .hero h1{transform:none}
+ .lead,.prize-details .lead{font-size:1.25rem}
+ .prize .prize-heading h2{font-size:clamp(1.6875rem,7.5vw,2.75rem);letter-spacing:-.015em;line-height:1.08}
+ .leader h3,.star-person h3{font-size:1.375rem;line-height:1.2}
+ .quiz-question{font-size:1.25rem}
+ .game-intro .lead,.game-3d .lead{font-size:1rem}
+ .button,.game-start-row .button{font-size:1rem}
+ body.double-film-active .hero .event-date{font-size:.875rem;line-height:1.35}
+ body.double-film-active .hero .eyebrow{font-size:.875rem;letter-spacing:0;line-height:1.25}
+ .double-film-active .player:not(.sticky) #player-label{font-size:clamp(.9375rem,4vw,1.0625rem)}
+ .double-film-active .player:not(.sticky) small{font-size:var(--type-small);white-space:normal;text-align:center}
+ .shift-step,.shift-step b{font-size:.8125rem;letter-spacing:0}
+ .game-3d .game-stats small{font-size:.75rem;letter-spacing:0}
+ .game-3d .game-stats{gap:12px}
+ .shift-order{min-width:0;flex:1}
+ .shift-order h3{font-size:1.125rem;line-height:1.2}
+ .team-help{font-size:.875rem}
+ .game-toolbar>div button{font-size:.875rem}
+ .grill-marker{width:22px;height:22px;font-size:.75rem}
+}
+@media(max-width:360px){
+ body.double-film-active .hero .eyebrow{width:calc(100% + 56px);margin-left:-28px;white-space:nowrap}
+ body.double-film-active .hero .event-date{font-size:.875rem;white-space:normal}
+ body.double-film-active .hero .event-date span{display:block;border:0;padding:0;margin:4px 0 0}
+ .double-film-active .player:not(.sticky) button{width:max(var(--hero-button-width),220px)}
+ .double-film-active .player:not(.sticky) #player-label{font-size:.9375rem}
+}
+/* Landscape composition on portrait tablets has a shallower copy-safe area. */
+@media(min-width:701px) and (max-width:1099px){
+ body.double-film-active .hero h1 br{display:none}
+ body.double-film-active .hero .eyebrow{position:absolute;bottom:calc(100% + 64px);left:0;width:100%;margin:0}
+ .double-film-active .player:not(.sticky) button{height:52px;min-height:52px;padding:4px 12px 4px 4px;gap:10px}
+ .double-film-active .player:not(.sticky) .play-disk{flex-basis:40px;width:40px;height:40px;border-width:6px}
+}

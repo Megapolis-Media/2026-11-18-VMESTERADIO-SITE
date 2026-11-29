@@ -1,0 +1,2094 @@
+[
+ {
+  "key": "head.6bcca4564106",
+  "group": "Страница и навигация",
+  "label": "Описание страницы",
+  "value": "Жаркий Новый год на Вместе радио. Готовим праздник вместе — 16 декабря, 10:00–16:00 МСК.",
+  "selector": "head > meta:nth-of-type(4)",
+  "attribute": "content"
+ },
+ {
+  "key": "head.4b06f287988e",
+  "group": "Страница и навигация",
+  "label": "Название вкладки",
+  "value": "Жаркий Новый год — Вместе радио",
+  "selector": "title"
+ },
+ {
+  "key": "header.341437818af8",
+  "group": "Страница и навигация",
+  "label": "Описание изображения",
+  "value": "Вкусно — и точка",
+  "selector": "header > a:nth-of-type(1) > img",
+  "attribute": "alt"
+ },
+ {
+  "key": "header.4de43262a969",
+  "group": "Страница и навигация",
+  "label": "Подпись · строка 1",
+  "value": "ВМЕСТЕ",
+  "selector": "header > a:nth-of-type(1) > span"
+ },
+ {
+  "key": "header.6ca1a2b59f4e",
+  "group": "Страница и навигация",
+  "label": "Подпись · строка 2",
+  "value": "РАДИО",
+  "selector": "header > a:nth-of-type(1) > span"
+ },
+ {
+  "key": "header.bd59b9714d77",
+  "group": "Страница и навигация",
+  "label": "Доступное название",
+  "value": "Основная навигация",
+  "selector": "header > nav",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "header.48f4cbd6178a",
+  "group": "Страница и навигация",
+  "label": "Ссылка",
+  "value": "Розыгрыш",
+  "selector": "header > nav > a:nth-of-type(1)"
+ },
+ {
+  "key": "header.308192ac8ed8",
+  "group": "Страница и навигация",
+  "label": "Ссылка",
+  "value": "Программа",
+  "selector": "header > nav > a:nth-of-type(2)"
+ },
+ {
+  "key": "header.ea6d8f43be6c",
+  "group": "Страница и навигация",
+  "label": "Ссылка",
+  "value": "Чат",
+  "selector": "header > nav > a:nth-of-type(3)"
+ },
+ {
+  "key": "header.34b316d7c399",
+  "group": "Страница и навигация",
+  "label": "Ссылка",
+  "value": "Играть",
+  "selector": "header > nav > a:nth-of-type(4)"
+ },
+ {
+  "key": "header.33633ba15d1e",
+  "group": "Страница и навигация",
+  "label": "Ссылка",
+  "value": "8 800 200 08 30",
+  "selector": "header > a:nth-of-type(2)"
+ },
+ {
+  "key": "header.e956bb67054a",
+  "group": "Страница и навигация",
+  "label": "Мелкая подпись",
+  "value": "Прямой эфир",
+  "selector": "header > a:nth-of-type(2) > small"
+ },
+ {
+  "key": "header.cb4b6534b0b3",
+  "group": "Страница и навигация",
+  "label": "Доступное название",
+  "value": "Открыть меню",
+  "selector": "header > button",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "header.654c6fbc6669",
+  "group": "Страница и навигация",
+  "label": "Кнопка",
+  "value": "Меню",
+  "selector": "header > button"
+ },
+ {
+  "key": "hero.f78d8645940b",
+  "group": "Главный экран",
+  "label": "Кнопка",
+  "value": "Смотреть со звуком",
+  "selector": "#intro-sound"
+ },
+ {
+  "key": "hero.8b2045fcf5ea",
+  "group": "Главный экран",
+  "label": "Кнопка",
+  "value": "Без звука",
+  "selector": "#effects-mute"
+ },
+ {
+  "key": "hero.3c9d42102279",
+  "group": "Главный экран",
+  "label": "Надзаголовок",
+  "value": "ГОТОВИМ ПРАЗДНИК ВМЕСТЕ!",
+  "selector": "#hero > div:nth-of-type(3) > p:nth-of-type(1)"
+ },
+ {
+  "key": "hero.126b3e153bd7",
+  "group": "Главный экран",
+  "label": "Заголовок · строка 1",
+  "value": "ЖАРКИЙ",
+  "selector": "#hero-title"
+ },
+ {
+  "key": "hero.f7adc8197ffc",
+  "group": "Главный экран",
+  "label": "Заголовок · строка 2",
+  "value": "НОВЫЙ ГОД",
+  "selector": "#hero-title"
+ },
+ {
+  "key": "hero.b6322d46e70b",
+  "group": "Главный экран",
+  "label": "Подпись",
+  "value": "НА «ВМЕСТЕ РАДИО»",
+  "selector": "#hero-title > span"
+ },
+ {
+  "key": "hero.b439923f1e43",
+  "group": "Главный экран",
+  "label": "Текст",
+  "value": "16 ДЕКАБРЯ",
+  "selector": "#hero > div:nth-of-type(3) > p:nth-of-type(2)"
+ },
+ {
+  "key": "hero.79ed6c2d9e26",
+  "group": "Главный экран",
+  "label": "Подпись",
+  "value": "10:00–16:00 МСК",
+  "selector": "#hero > div:nth-of-type(3) > p:nth-of-type(2) > span"
+ },
+ {
+  "key": "hero.fbaa415a8cfd",
+  "group": "Главный экран",
+  "label": "Текст",
+  "value": "ЛИСТАЙ — ПРАЗДНИК НАЧИНАЕТСЯ",
+  "selector": "#hero > div:nth-of-type(5)"
+ },
+ {
+  "key": "prize.9c49ed990ba9",
+  "group": "Розыгрыш",
+  "label": "Надзаголовок",
+  "value": "САМЫЙ ЗИМНИЙ ПОДАРОК",
+  "selector": "#prize > div > p"
+ },
+ {
+  "key": "prize.fcfa3788e319",
+  "group": "Розыгрыш",
+  "label": "Заголовок · строка 1",
+  "value": "С ГОРКИ —",
+  "selector": "#prize > div > div:nth-of-type(1) > h2"
+ },
+ {
+  "key": "prize.db679b773868",
+  "group": "Розыгрыш",
+  "label": "Заголовок · строка 2",
+  "value": "И ТОЧКА!",
+  "selector": "#prize > div > div:nth-of-type(1) > h2"
+ },
+ {
+  "key": "prize.f36515508564",
+  "group": "Розыгрыш",
+  "label": "Вводный текст",
+  "value": "Выиграй ватрушку из уникальной корпоративной коллекции!",
+  "selector": "#prize > div > div:nth-of-type(2) > p:nth-of-type(1)"
+ },
+ {
+  "key": "prize.1154487ad871",
+  "group": "Розыгрыш",
+  "label": "Текст",
+  "value": "Заполни анкету и участвуй в розыгрышах в прямом эфире. Возможно, именно тебе достанется самый зимний подарок!",
+  "selector": "#prize > div > div:nth-of-type(2) > p:nth-of-type(2)"
+ },
+ {
+  "key": "prize.f9e08495cecf",
+  "group": "Розыгрыш",
+  "label": "Поле формы",
+  "value": "Имя",
+  "selector": "#prize-form > div > label:nth-of-type(1)"
+ },
+ {
+  "key": "prize.49472c6094f0",
+  "group": "Розыгрыш",
+  "label": "Поле формы",
+  "value": "Фамилия",
+  "selector": "#prize-form > div > label:nth-of-type(2)"
+ },
+ {
+  "key": "prize.7af034d02c29",
+  "group": "Розыгрыш",
+  "label": "Поле формы",
+  "value": "Номер телефона",
+  "selector": "#prize-form > div > label:nth-of-type(3)"
+ },
+ {
+  "key": "prize.171f80e56140",
+  "group": "Розыгрыш",
+  "label": "Подсказка поля",
+  "value": "+7 900 000 00 00",
+  "selector": "#prize-form > div > label:nth-of-type(3) > input",
+  "attribute": "placeholder"
+ },
+ {
+  "key": "prize.480741dabc3d",
+  "group": "Розыгрыш",
+  "label": "Поле формы",
+  "value": "ПБО / подразделение",
+  "selector": "#prize-form > div > label:nth-of-type(4)"
+ },
+ {
+  "key": "prize.1ebc13c3d26d",
+  "group": "Розыгрыш",
+  "label": "Поле формы",
+  "value": "Город",
+  "selector": "#prize-form > div > label:nth-of-type(5)"
+ },
+ {
+  "key": "prize.2a35a805cc64",
+  "group": "Розыгрыш",
+  "label": "Подпись",
+  "value": "Я даю",
+  "selector": "#prize-form > label:nth-of-type(1) > span"
+ },
+ {
+  "key": "prize.cf23c4038e17",
+  "group": "Розыгрыш",
+  "label": "Кнопка",
+  "value": "согласие на обработку персональных данных",
+  "selector": "#prize-form > label:nth-of-type(1) > span > button"
+ },
+ {
+  "key": "prize.19257d32a575",
+  "group": "Розыгрыш",
+  "label": "Подпись",
+  "value": "Я подтверждаю согласие с",
+  "selector": "#prize-form > label:nth-of-type(2) > span"
+ },
+ {
+  "key": "prize.4f1bc24d5cac",
+  "group": "Розыгрыш",
+  "label": "Кнопка",
+  "value": "Политикой обработки персональных данных",
+  "selector": "#prize-form > label:nth-of-type(2) > span > button"
+ },
+ {
+  "key": "prize.86b00fabca73",
+  "group": "Розыгрыш",
+  "label": "Кнопка",
+  "value": "ХОЧУ ВАТРУШКУ!",
+  "selector": "#prize-submit"
+ },
+ {
+  "key": "prize.f17bab652841",
+  "group": "Розыгрыш",
+  "label": "Мелкая подпись",
+  "value": "Приём заявок начнётся 4 декабря.",
+  "selector": "#prize-status"
+ },
+ {
+  "key": "prize.c31f015fb87f",
+  "group": "Розыгрыш",
+  "label": "Кнопка",
+  "value": "Правила участия в розыгрыше",
+  "selector": "#rules-open"
+ },
+ {
+  "key": "guests.c2b214d928b3",
+  "group": "Программа",
+  "label": "Надзаголовок",
+  "value": "ВСТРЕЧАЕМСЯ В ЭФИРЕ",
+  "selector": "#guests > div > p"
+ },
+ {
+  "key": "guests.e367283e826b",
+  "group": "Программа",
+  "label": "Заголовок · строка 1",
+  "value": "КТО К НАМ ЗАГЛЯНЕТ?",
+  "selector": "#guests > div > h2"
+ },
+ {
+  "key": "guests.3d4986edc46f",
+  "group": "Программа",
+  "label": "Заголовок · строка 2",
+  "value": "О ЧЁМ ПОГОВОРИМ?",
+  "selector": "#guests > div > h2"
+ },
+ {
+  "key": "guests.8564a8e88098",
+  "group": "Программа",
+  "label": "Подзаголовок",
+  "value": "СЛУШАЙ И УЧАСТВУЙ!",
+  "selector": "#guests > div > h3"
+ },
+ {
+  "key": "guests.51bb09411b51",
+  "group": "Программа",
+  "label": "Подпись",
+  "value": "ЗВОНИ В ЭФИР",
+  "selector": "#guests > div > div:nth-of-type(3) > a:nth-of-type(1) > b"
+ },
+ {
+  "key": "guests.9b395db12195",
+  "group": "Программа",
+  "label": "Подпись",
+  "value": "8 800 200 08 30*",
+  "selector": "#guests > div > div:nth-of-type(3) > a:nth-of-type(1) > span"
+ },
+ {
+  "key": "guests.45d76f5ae0dd",
+  "group": "Программа",
+  "label": "Подпись",
+  "value": "ПЕРЕДАВАЙ ПРИВЕТЫ",
+  "selector": "#guests > div > div:nth-of-type(3) > a:nth-of-type(2) > b"
+ },
+ {
+  "key": "guests.6b16bfcf3d57",
+  "group": "Программа",
+  "label": "Подпись · строка 1",
+  "value": "Telegram / MAX",
+  "selector": "#guests > div > div:nth-of-type(3) > a:nth-of-type(2) > span"
+ },
+ {
+  "key": "guests.c06381a21540",
+  "group": "Программа",
+  "label": "Подпись · строка 2",
+  "value": "+7 903 006 60 03*",
+  "selector": "#guests > div > div:nth-of-type(3) > a:nth-of-type(2) > span"
+ },
+ {
+  "key": "guests.a4db398cacfb",
+  "group": "Программа",
+  "label": "Подпись",
+  "value": "ПИШИ В ЧАТ",
+  "selector": "#guests > div > div:nth-of-type(3) > a:nth-of-type(3) > b"
+ },
+ {
+  "key": "guests.c1680e8583cf",
+  "group": "Программа",
+  "label": "Подпись",
+  "value": "Мы на одной волне*",
+  "selector": "#guests > div > div:nth-of-type(3) > a:nth-of-type(3) > span"
+ },
+ {
+  "key": "guests.1c2df9f6f671",
+  "group": "Программа",
+  "label": "Мелкая подпись",
+  "value": "* Условия участия",
+  "selector": "#guests > div > a"
+ },
+ {
+  "key": "chat.fba145360188",
+  "group": "Чат",
+  "label": "Надзаголовок",
+  "value": "НА ОДНОЙ ВОЛНЕ",
+  "selector": "#chat > div:nth-of-type(2) > p"
+ },
+ {
+  "key": "chat.42637a26f5c8",
+  "group": "Чат",
+  "label": "Заголовок",
+  "value": "ЧАТ",
+  "selector": "#chat > div:nth-of-type(2) > h2"
+ },
+ {
+  "key": "chat.60ce04df0417",
+  "group": "Чат",
+  "label": "Текст",
+  "value": "Здесь будут ваши приветы и поздравления.",
+  "selector": "#chat-messages > p"
+ },
+ {
+  "key": "chat.ccb02c18ee91",
+  "group": "Чат",
+  "label": "Поле формы",
+  "value": "Имя",
+  "selector": "#chat-form > label:nth-of-type(1)"
+ },
+ {
+  "key": "chat.1d32041175e0",
+  "group": "Чат",
+  "label": "Поле формы",
+  "value": "Сообщение",
+  "selector": "#chat-form > label:nth-of-type(2)"
+ },
+ {
+  "key": "chat.0981addb6a24",
+  "group": "Чат",
+  "label": "Подсказка поля",
+  "value": "Передай привет своей команде",
+  "selector": "#chat-form > label:nth-of-type(2) > textarea",
+  "attribute": "placeholder"
+ },
+ {
+  "key": "chat.63f3103d0bde",
+  "group": "Чат",
+  "label": "Кнопка",
+  "value": "ОТПРАВИТЬ",
+  "selector": "#chat-form > button"
+ },
+ {
+  "key": "chat.3d5099ab907e",
+  "group": "Чат",
+  "label": "Мелкая подпись",
+  "value": "Чат откроется к праздничному эфиру.",
+  "selector": "#chat-status"
+ },
+ {
+  "key": "leaders.16b3dc3061d4",
+  "group": "Поздравления руководителей",
+  "label": "Надзаголовок",
+  "value": "ТЁПЛЫЕ СЛОВА ДЛЯ КАЖДОГО",
+  "selector": "#leaders > div:nth-of-type(2) > p"
+ },
+ {
+  "key": "leaders.bc407d81d719",
+  "group": "Поздравления руководителей",
+  "label": "Заголовок · строка 1",
+  "value": "НОВЫЙ ГОД",
+  "selector": "#leaders > div:nth-of-type(2) > h2"
+ },
+ {
+  "key": "leaders.b7b5b12ac641",
+  "group": "Поздравления руководителей",
+  "label": "Заголовок · строка 2",
+  "value": "ПОЗДРАВЛЕНЬЯ НЕСЁТ",
+  "selector": "#leaders > div:nth-of-type(2) > h2"
+ },
+ {
+  "key": "requests.001a9a2661f3",
+  "group": "Музыкальные пожелания",
+  "label": "Надзаголовок",
+  "value": "ТВОЙ ТРЕК В НАШЕМ ЭФИРЕ",
+  "selector": "#requests > div:nth-of-type(2) > p:nth-of-type(1)"
+ },
+ {
+  "key": "requests.aadaa014670e",
+  "group": "Музыкальные пожелания",
+  "label": "Заголовок",
+  "value": "ЧТО ПОСЛУШАЕМ?",
+  "selector": "#requests > div:nth-of-type(2) > h2"
+ },
+ {
+  "key": "requests.506cd5df821b",
+  "group": "Музыкальные пожелания",
+  "label": "Вводный текст",
+  "value": "Добавь любимую песню в новогодний эфир!",
+  "selector": "#requests > div:nth-of-type(2) > p:nth-of-type(2)"
+ },
+ {
+  "key": "requests.ec512cd31fb2",
+  "group": "Музыкальные пожелания",
+  "label": "Текст",
+  "value": "16 декабря на «Вместе радио» будем исполнять музыкальные желания. Напиши, какой трек тебе хочется услышать!",
+  "selector": "#requests > div:nth-of-type(2) > p:nth-of-type(3)"
+ },
+ {
+  "key": "requests.bb28e1126533",
+  "group": "Музыкальные пожелания",
+  "label": "Поле формы",
+  "value": "Исполнитель и название песни",
+  "selector": "#request-form > label"
+ },
+ {
+  "key": "requests.96df12599789",
+  "group": "Музыкальные пожелания",
+  "label": "Подсказка поля",
+  "value": "Моя любимая новогодняя песня",
+  "selector": "#request-form > label > input",
+  "attribute": "placeholder"
+ },
+ {
+  "key": "requests.c85c37feeb1e",
+  "group": "Музыкальные пожелания",
+  "label": "Кнопка",
+  "value": "ОТПРАВИТЬ",
+  "selector": "#request-form > button"
+ },
+ {
+  "key": "requests.fd2957d84c1b",
+  "group": "Музыкальные пожелания",
+  "label": "Мелкая подпись",
+  "value": "Стол заказов готовится к открытию.",
+  "selector": "#request-status"
+ },
+ {
+  "key": "stars.4873341eb587",
+  "group": "Звёздные поздравления",
+  "label": "Надзаголовок",
+  "value": "ПРАЗДНИК ЗВУЧИТ ЯРЧЕ",
+  "selector": "#stars > div:nth-of-type(3) > p"
+ },
+ {
+  "key": "stars.44cd50392364",
+  "group": "Звёздные поздравления",
+  "label": "Заголовок · строка 1",
+  "value": "ЗВЁЗДНЫЕ ПОЗДРАВЛЕНИЯ",
+  "selector": "#stars > div:nth-of-type(3) > h2"
+ },
+ {
+  "key": "stars.360d7143ec29",
+  "group": "Звёздные поздравления",
+  "label": "Заголовок · строка 2",
+  "value": "С ПЫЛУ С ЖАРУ!",
+  "selector": "#stars > div:nth-of-type(3) > h2"
+ },
+ {
+  "key": "quiz.4a46d2368969",
+  "group": "Тест",
+  "label": "Надзаголовок",
+  "value": "ПЯТЬ ВОПРОСОВ О ПРАЗДНИКЕ",
+  "selector": "#quiz > div:nth-of-type(2) > p"
+ },
+ {
+  "key": "quiz.675978a0dbdd",
+  "group": "Тест",
+  "label": "Заголовок · строка 1",
+  "value": "КАКОЙ У ТЕБЯ",
+  "selector": "#quiz > div:nth-of-type(2) > h2"
+ },
+ {
+  "key": "quiz.59df5784fffc",
+  "group": "Тест",
+  "label": "Заголовок · строка 2",
+  "value": "ГРАДУС НОВОГО ГОДА?",
+  "selector": "#quiz > div:nth-of-type(2) > h2"
+ },
+ {
+  "key": "game.45b162060b36",
+  "group": "Игра «Жаркая смена»",
+  "label": "Надзаголовок",
+  "value": "ГОТОВИМ ПРАЗДНИК ВМЕСТЕ",
+  "selector": "#game > div > div:nth-of-type(1) > p:nth-of-type(1)"
+ },
+ {
+  "key": "game.93e169481f84",
+  "group": "Игра «Жаркая смена»",
+  "label": "Заголовок",
+  "value": "ЖАРКАЯ СМЕНА.",
+  "selector": "#game-title"
+ },
+ {
+  "key": "game.1e566b2a8cf1",
+  "group": "Игра «Жаркая смена»",
+  "label": "Подпись",
+  "value": "БОЛЬШАЯ КОМАНДА.",
+  "selector": "#game-title > span"
+ },
+ {
+  "key": "game.ea6a35ab99bc",
+  "group": "Игра «Жаркая смена»",
+  "label": "Вводный текст · строка 1",
+  "value": "60 секунд, четыре позиции и одна команда.",
+  "selector": "#game > div > div:nth-of-type(1) > p:nth-of-type(2)"
+ },
+ {
+  "key": "game.921f316b030c",
+  "group": "Игра «Жаркая смена»",
+  "label": "Вводный текст · строка 2",
+  "value": "Собери 12 порций и открой новогодний 3D-мультик.",
+  "selector": "#game > div > div:nth-of-type(1) > p:nth-of-type(2)"
+ },
+ {
+  "key": "game.7d62e6d67abc",
+  "group": "Игра «Жаркая смена»",
+  "label": "Доступное название",
+  "value": "Три задания",
+  "selector": "#game-board > div:nth-of-type(1)",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "game.5c820b514240",
+  "group": "Игра «Жаркая смена»",
+  "label": "Подпись",
+  "value": "ГОСТИ",
+  "selector": "#game-board > div:nth-of-type(1) > span:nth-of-type(1) > b"
+ },
+ {
+  "key": "game.a8b35b159cfb",
+  "group": "Игра «Жаркая смена»",
+  "label": "Подпись",
+  "value": "КОМАНДА",
+  "selector": "#game-board > div:nth-of-type(1) > span:nth-of-type(2) > b"
+ },
+ {
+  "key": "game.57f3cf542986",
+  "group": "Игра «Жаркая смена»",
+  "label": "Подпись",
+  "value": "ЗАБОТА",
+  "selector": "#game-board > div:nth-of-type(1) > span:nth-of-type(3) > b"
+ },
+ {
+  "key": "game.078406b83e77",
+  "group": "Игра «Жаркая смена»",
+  "label": "Мелкая подпись",
+  "value": "СЕЙЧАС ГОТОВИМ ВМЕСТЕ",
+  "selector": "#game-board > div:nth-of-type(2) > div:nth-of-type(1) > small"
+ },
+ {
+  "key": "game.6a8869308262",
+  "group": "Игра «Жаркая смена»",
+  "label": "Подзаголовок",
+  "value": "Гости — наш приоритет",
+  "selector": "#game-shift-title"
+ },
+ {
+  "key": "game.ac29827d05e1",
+  "group": "Игра «Жаркая смена»",
+  "label": "Мелкая подпись",
+  "value": "СЕКУНД",
+  "selector": "#game-board > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1) > small"
+ },
+ {
+  "key": "game.cfc86924d4e0",
+  "group": "Игра «Жаркая смена»",
+  "label": "Мелкая подпись",
+  "value": "ПОДАНО",
+  "selector": "#game-board > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2) > small"
+ },
+ {
+  "key": "game.aed10ef71445",
+  "group": "Игра «Жаркая смена»",
+  "label": "Мелкая подпись",
+  "value": "ОЧКОВ",
+  "selector": "#game-board > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(3) > small"
+ },
+ {
+  "key": "game.162be2a3f48c",
+  "group": "Игра «Жаркая смена»",
+  "label": "Доступное название",
+  "value": "Гриль с четырьмя отдельными интерактивными позициями",
+  "selector": "#grill-stage",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "game.b21e603e5a9c",
+  "group": "Игра «Жаркая смена»",
+  "label": "Доступное название",
+  "value": "Позиции гриля, клавиши от 1 до 4",
+  "selector": "#grill-controls",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "game.ef721da50d59",
+  "group": "Игра «Жаркая смена»",
+  "label": "Текст",
+  "value": "Дождись сигнала. Переверни, затем подай. Кнопки 1–4 или касание.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.1bd309cc164d",
+  "group": "Игра «Жаркая смена»",
+  "label": "Кнопка",
+  "value": "Пауза",
+  "selector": "#game-pause"
+ },
+ {
+  "key": "game.32ffd1520f50",
+  "group": "Игра «Жаркая смена»",
+  "label": "Кнопка",
+  "value": "Звук выкл.",
+  "selector": "#game-sound"
+ },
+ {
+  "key": "game.5d86bcdb8e83",
+  "group": "Игра «Жаркая смена»",
+  "label": "Надзаголовок",
+  "value": "ИТОГ СМЕНЫ",
+  "selector": "#game-result > p:nth-of-type(1)"
+ },
+ {
+  "key": "game.3f8b400ebd66",
+  "group": "Игра «Жаркая смена»",
+  "label": "Доступное название",
+  "value": "Праздничный мультфильм для команды",
+  "selector": "#game-reward-video",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "game.af666074604a",
+  "group": "Игра «Жаркая смена»",
+  "label": "Кнопка",
+  "value": "СМОТРЕТЬ МУЛЬТИК",
+  "selector": "#game-film-play"
+ },
+ {
+  "key": "game.d30ec70c8463",
+  "group": "Игра «Жаркая смена»",
+  "label": "Кнопка",
+  "value": "НАЧАТЬ СМЕНУ",
+  "selector": "#game-start"
+ },
+ {
+  "key": "game.5b3e0fbcdfc9",
+  "group": "Игра «Жаркая смена»",
+  "label": "Кнопка",
+  "value": "СМОТРЕТЬ ОТКРЫТЫЙ ФИНАЛ",
+  "selector": "#game-watch"
+ },
+ {
+  "key": "game.f6dc7ed3b984",
+  "group": "Игра «Жаркая смена»",
+  "label": "Правила",
+  "value": "Как получить бонусы и пройти игру",
+  "selector": "#game > div > details > summary"
+ },
+ {
+  "key": "game.bb8b29e32b6a",
+  "group": "Игра «Жаркая смена»",
+  "label": "Текст",
+  "value": "Подай сначала 3, затем 4 и ещё 5 готовых порций. Сигнал «Перевернуть» — готова первая сторона, «Подать» — вторая. За подгоревшую порцию очков нет: очисти позицию. Если одновременно сгорят все четыре, загорится гриль и на помощь приедет снеговик-пожарный.",
+  "selector": "#game > div > details > div > p:nth-of-type(1)"
+ },
+ {
+  "key": "game.37abc02846e8",
+  "group": "Игра «Жаркая смена»",
+  "label": "Подпись",
+  "value": "Три заказа за 60 секунд.",
+  "selector": "#game > div > details > div > p:nth-of-type(1) > b"
+ },
+ {
+  "key": "game.eb544a947eb1",
+  "group": "Игра «Жаркая смена»",
+  "label": "Текст",
+  "value": "Три подачи заряжают помощь. Команда перевернёт готовые стороны и очистит занятые подгоревшими порциями места. На четыре секунды включится подстраховка.",
+  "selector": "#game > div > details > div > p:nth-of-type(2)"
+ },
+ {
+  "key": "game.43c09c2afac2",
+  "group": "Игра «Жаркая смена»",
+  "label": "Подпись",
+  "value": "Команда рядом.",
+  "selector": "#game > div > details > div > p:nth-of-type(2) > b"
+ },
+ {
+  "key": "game.7510d6b719e2",
+  "group": "Игра «Жаркая смена»",
+  "label": "Текст",
+  "value": "На 4-й, 8-й и 10-й подаче открывается сюрприз: снежную подстраховку на 7 секунд, 50 очков от благодарного гостя или полный заряд помощи.",
+  "selector": "#game > div > details > div > p:nth-of-type(3)"
+ },
+ {
+  "key": "game.f67d2662ac2a",
+  "group": "Игра «Жаркая смена»",
+  "label": "Подпись",
+  "value": "Неожиданные подарки.",
+  "selector": "#game > div > details > div > p:nth-of-type(3) > b"
+ },
+ {
+  "key": "game.14d63af15238",
+  "group": "Игра «Жаркая смена»",
+  "label": "Текст",
+  "value": "Выполни все три заказа, чтобы увидеть мультфильм. При уходе со страницы или прокрутке за пределы игры смена приостанавливается. Звук включается отдельно; радио продолжает играть.",
+  "selector": "#game > div > details > div > p:nth-of-type(4)"
+ },
+ {
+  "key": "game.ded29c0199a0",
+  "group": "Игра «Жаркая смена»",
+  "label": "Подпись",
+  "value": "Победа для всех.",
+  "selector": "#game > div > details > div > p:nth-of-type(4) > b"
+ },
+ {
+  "key": "game.52e9156b30d1",
+  "group": "Игра «Жаркая смена»",
+  "label": "Мелкая подпись",
+  "value": "Праздничная игра о командной работе. Время приготовления условное.",
+  "selector": "#game > div > details > div > small"
+ },
+ {
+  "key": "legal.f1f90d5f15b2",
+  "group": "Подвал и документы",
+  "label": "Описание изображения",
+  "value": "Вкусно — и точка",
+  "selector": "#legal > div:nth-of-type(1) > a:nth-of-type(1) > img",
+  "attribute": "alt"
+ },
+ {
+  "key": "legal.b8dd574099d9",
+  "group": "Подвал и документы",
+  "label": "Подпись · строка 1",
+  "value": "ВКУСНО —",
+  "selector": "#legal > div:nth-of-type(1) > a:nth-of-type(1) > span"
+ },
+ {
+  "key": "legal.2b38a0e23c20",
+  "group": "Подвал и документы",
+  "label": "Подпись · строка 2",
+  "value": "И ТОЧКА",
+  "selector": "#legal > div:nth-of-type(1) > a:nth-of-type(1) > span"
+ },
+ {
+  "key": "legal.3c11ed47ea23",
+  "group": "Подвал и документы",
+  "label": "Доступное название",
+  "value": "Мегаполис Медиа — перейти на сайт",
+  "selector": "#legal > div:nth-of-type(1) > a:nth-of-type(2)",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "legal.58ead6bb6997",
+  "group": "Подвал и документы",
+  "label": "Описание изображения",
+  "value": "Мегаполис Медиа",
+  "selector": "#legal > div:nth-of-type(1) > a:nth-of-type(2) > img",
+  "attribute": "alt"
+ },
+ {
+  "key": "legal.379159d98437",
+  "group": "Подвал и документы",
+  "label": "Ссылка",
+  "value": "В начало",
+  "selector": "#legal > div:nth-of-type(1) > a:nth-of-type(3)"
+ },
+ {
+  "key": "legal.cae9fc36ef53",
+  "group": "Подвал и документы",
+  "label": "Кнопка",
+  "value": "Повторить вступление",
+  "selector": "#entrance-replay"
+ },
+ {
+  "key": "legal.98586571eea2",
+  "group": "Подвал и документы",
+  "label": "Кнопка",
+  "value": "Пауза анимации",
+  "selector": "#motion-toggle"
+ },
+ {
+  "key": "legal.0b23d6863f87",
+  "group": "Подвал и документы",
+  "label": "Текст",
+  "value": "ВМЕСТЕ РАДИО · 2026",
+  "selector": "#legal > p:nth-of-type(2)"
+ },
+ {
+  "key": "player.c328454b4718",
+  "group": "Радиоплеер",
+  "label": "Доступное название",
+  "value": "Слушать демозапись",
+  "selector": "#radio-button",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "player.d6cf044d315c",
+  "group": "Радиоплеер",
+  "label": "Подпись",
+  "value": "СЛУШАТЬ ЗДЕСЬ",
+  "selector": "#player-label"
+ },
+ {
+  "key": "player.b7d9ed5fe6b5",
+  "group": "Радиоплеер",
+  "label": "Мелкая подпись",
+  "value": "Демозапись · эфир ещё не подключён",
+  "selector": "#radio-status"
+ },
+ {
+  "key": "dialog.4a1255120f5c",
+  "group": "Подвал и документы",
+  "label": "Доступное название",
+  "value": "Закрыть",
+  "selector": "#info-dialog > button",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "prize.871be81b953a",
+  "group": "Розыгрыш",
+  "label": "Заголовок документа",
+  "value": "Правила участия в розыгрыше",
+  "selector": "#dialog-title"
+ },
+ {
+  "key": "prize.17da8bf321ab",
+  "group": "Розыгрыш",
+  "label": "Заголовок документа",
+  "value": "Политика обработки персональных данных",
+  "selector": "#dialog-title"
+ },
+ {
+  "key": "prize.3c728d4bcabd",
+  "group": "Розыгрыш",
+  "label": "Заголовок документа",
+  "value": "Согласие на обработку персональных данных",
+  "selector": "#dialog-title"
+ },
+ {
+  "key": "prize.rules.0",
+  "group": "Розыгрыш",
+  "label": "Правила · пункт 1",
+  "value": "Принять участие могут действующие сотрудники «Вкусно — и точка».",
+  "selector": "#dialog-content li"
+ },
+ {
+  "key": "prize.rules.1",
+  "group": "Розыгрыш",
+  "label": "Правила · пункт 2",
+  "value": "Приём заявок — с 4 декабря 2026 года по 16 декабря 2026 года до 15:00 МСК.",
+  "selector": "#dialog-content li"
+ },
+ {
+  "key": "prize.rules.2",
+  "group": "Розыгрыш",
+  "label": "Правила · пункт 3",
+  "value": "Для участия нужно однократно заполнить все поля анкеты и подтвердить обязательные согласия. Один номер телефона — одна заявка.",
+  "selector": "#dialog-content li"
+ },
+ {
+  "key": "prize.rules.3",
+  "group": "Розыгрыш",
+  "label": "Правила · пункт 4",
+  "value": "Победители определяются случайным выбором среди допущенных заявок в ходе радиоэфира 16 декабря с 10:00 до 16:00 МСК.",
+  "selector": "#dialog-content li"
+ },
+ {
+  "key": "prize.rules.4",
+  "group": "Розыгрыш",
+  "label": "Правила · пункт 5",
+  "value": "Один участник может выиграть только одну ватрушку; победители исключаются из последующих розыгрышей.",
+  "selector": "#dialog-content li"
+ },
+ {
+  "key": "prize.rules.5",
+  "group": "Розыгрыш",
+  "label": "Правила · пункт 6",
+  "value": "При подтверждении результата организаторы проверяют статус действующего сотрудника. Порядок вручения приза и остальные условия будут уточнены в окончательной редакции.",
+  "selector": "#dialog-content li"
+ },
+ {
+  "key": "prize.852679418fe9",
+  "group": "Розыгрыш",
+  "label": "Текст документа",
+  "value": "Документ будет опубликован перед началом приёма заявок.",
+  "selector": "#dialog-content p"
+ },
+ {
+  "key": "prize.7584583c67fc",
+  "group": "Розыгрыш",
+  "label": "Статус анкеты",
+  "value": "Приём заявок завершён.",
+  "selector": "#prize-status"
+ },
+ {
+  "key": "prize.16bc6bbeb502",
+  "group": "Розыгрыш",
+  "label": "Статус анкеты",
+  "value": "Приём заявок пока не подключён.",
+  "selector": "#prize-status"
+ },
+ {
+  "key": "prize.662563c1272e",
+  "group": "Розыгрыш",
+  "label": "Статус анкеты",
+  "value": "Заявка не отправлена: приём заявок пока не подключён.",
+  "selector": "#prize-status"
+ },
+ {
+  "key": "guests.0.time",
+  "group": "Программа",
+  "label": "Гость 1 · время",
+  "value": "Около 10:30 МСК",
+  "selector": "#guest-grid > .guest:nth-child(1) .guest-time"
+ },
+ {
+  "key": "guests.0.name",
+  "group": "Программа",
+  "label": "Гость 1 · имя",
+  "value": "Гость эфира",
+  "selector": "#guest-grid > .guest:nth-child(1) b"
+ },
+ {
+  "key": "guests.0.topic",
+  "group": "Программа",
+  "label": "Гость 1 · тема",
+  "value": "Программу объявим скоро",
+  "selector": "#guest-grid > .guest:nth-child(1) span"
+ },
+ {
+  "key": "guests.1.time",
+  "group": "Программа",
+  "label": "Гость 2 · время",
+  "value": "Около 11:30 МСК",
+  "selector": "#guest-grid > .guest:nth-child(2) .guest-time"
+ },
+ {
+  "key": "guests.1.name",
+  "group": "Программа",
+  "label": "Гость 2 · имя",
+  "value": "Гость эфира",
+  "selector": "#guest-grid > .guest:nth-child(2) b"
+ },
+ {
+  "key": "guests.1.topic",
+  "group": "Программа",
+  "label": "Гость 2 · тема",
+  "value": "Программу объявим скоро",
+  "selector": "#guest-grid > .guest:nth-child(2) span"
+ },
+ {
+  "key": "guests.2.time",
+  "group": "Программа",
+  "label": "Гость 3 · время",
+  "value": "Около 12:30 МСК",
+  "selector": "#guest-grid > .guest:nth-child(3) .guest-time"
+ },
+ {
+  "key": "guests.2.name",
+  "group": "Программа",
+  "label": "Гость 3 · имя",
+  "value": "Гость эфира",
+  "selector": "#guest-grid > .guest:nth-child(3) b"
+ },
+ {
+  "key": "guests.2.topic",
+  "group": "Программа",
+  "label": "Гость 3 · тема",
+  "value": "Программу объявим скоро",
+  "selector": "#guest-grid > .guest:nth-child(3) span"
+ },
+ {
+  "key": "guests.3.time",
+  "group": "Программа",
+  "label": "Гость 4 · время",
+  "value": "Около 13:30 МСК",
+  "selector": "#guest-grid > .guest:nth-child(4) .guest-time"
+ },
+ {
+  "key": "guests.3.name",
+  "group": "Программа",
+  "label": "Гость 4 · имя",
+  "value": "Гость эфира",
+  "selector": "#guest-grid > .guest:nth-child(4) b"
+ },
+ {
+  "key": "guests.3.topic",
+  "group": "Программа",
+  "label": "Гость 4 · тема",
+  "value": "Программу объявим скоро",
+  "selector": "#guest-grid > .guest:nth-child(4) span"
+ },
+ {
+  "key": "guests.4.time",
+  "group": "Программа",
+  "label": "Гость 5 · время",
+  "value": "Около 14:30 МСК",
+  "selector": "#guest-grid > .guest:nth-child(5) .guest-time"
+ },
+ {
+  "key": "guests.4.name",
+  "group": "Программа",
+  "label": "Гость 5 · имя",
+  "value": "Гость эфира",
+  "selector": "#guest-grid > .guest:nth-child(5) b"
+ },
+ {
+  "key": "guests.4.topic",
+  "group": "Программа",
+  "label": "Гость 5 · тема",
+  "value": "Программу объявим скоро",
+  "selector": "#guest-grid > .guest:nth-child(5) span"
+ },
+ {
+  "key": "guests.5.time",
+  "group": "Программа",
+  "label": "Гость 6 · время",
+  "value": "Около 15:30 МСК",
+  "selector": "#guest-grid > .guest:nth-child(6) .guest-time"
+ },
+ {
+  "key": "guests.5.name",
+  "group": "Программа",
+  "label": "Гость 6 · имя",
+  "value": "Гость эфира",
+  "selector": "#guest-grid > .guest:nth-child(6) b"
+ },
+ {
+  "key": "guests.5.topic",
+  "group": "Программа",
+  "label": "Гость 6 · тема",
+  "value": "Программу объявим скоро",
+  "selector": "#guest-grid > .guest:nth-child(6) span"
+ },
+ {
+  "key": "chat.d2589ab81748",
+  "group": "Чат",
+  "label": "Статус отправки",
+  "value": "Сообщение не отправлено: чат ещё не открыт. Текст сохранён в поле.",
+  "selector": "#chat-status"
+ },
+ {
+  "key": "requests.59d0bd784fff",
+  "group": "Музыкальные пожелания",
+  "label": "Статус отправки",
+  "value": "Музыкальное пожелание не отправлено: стол заказов ещё не открыт.",
+  "selector": "#request-status"
+ },
+ {
+  "key": "leaders.0.name",
+  "group": "Поздравления руководителей",
+  "label": "Спикер 1 · имя",
+  "value": "Александр Николаевич Говор",
+  "selector": "#leaders-grid > .leader:nth-child(1) h3"
+ },
+ {
+  "key": "leaders.0.role",
+  "group": "Поздравления руководителей",
+  "label": "Спикер 1 · должность",
+  "value": "Основатель «Вкусно — и точка»",
+  "selector": "#leaders-grid > .leader:nth-child(1) p"
+ },
+ {
+  "key": "leaders.9dbc9b02129c",
+  "group": "Поздравления руководителей",
+  "label": "Спикер 1 · описание фото",
+  "value": "Александр Николаевич Говор",
+  "selector": "#leaders-grid > .leader:nth-child(1) img",
+  "attribute": "alt"
+ },
+ {
+  "key": "leaders.bec93e229a19",
+  "group": "Поздравления руководителей",
+  "label": "Спикер 1 · кнопка плеера",
+  "value": "Слушать поздравление Александр Николаевич Говор",
+  "selector": "#leaders-grid > .leader:nth-child(1) .greeting-button",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "leaders.bd8aeab98346",
+  "group": "Поздравления руководителей",
+  "label": "Спикер 1 · кнопка плеера",
+  "value": "Приостановить поздравление Александр Николаевич Говор",
+  "selector": "#leaders-grid > .leader:nth-child(1) .greeting-button",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "leaders.1.name",
+  "group": "Поздравления руководителей",
+  "label": "Спикер 2 · имя",
+  "value": "Олег Пароев",
+  "selector": "#leaders-grid > .leader:nth-child(2) h3"
+ },
+ {
+  "key": "leaders.1.role",
+  "group": "Поздравления руководителей",
+  "label": "Спикер 2 · должность",
+  "value": "Генеральный директор",
+  "selector": "#leaders-grid > .leader:nth-child(2) p"
+ },
+ {
+  "key": "leaders.b07674059b0b",
+  "group": "Поздравления руководителей",
+  "label": "Спикер 2 · описание фото",
+  "value": "Олег Пароев",
+  "selector": "#leaders-grid > .leader:nth-child(2) img",
+  "attribute": "alt"
+ },
+ {
+  "key": "leaders.2ff1ff7424e3",
+  "group": "Поздравления руководителей",
+  "label": "Спикер 2 · кнопка плеера",
+  "value": "Слушать поздравление Олег Пароев",
+  "selector": "#leaders-grid > .leader:nth-child(2) .greeting-button",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "leaders.1282187a428d",
+  "group": "Поздравления руководителей",
+  "label": "Спикер 2 · кнопка плеера",
+  "value": "Приостановить поздравление Олег Пароев",
+  "selector": "#leaders-grid > .leader:nth-child(2) .greeting-button",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "stars.0.name",
+  "group": "Звёздные поздравления",
+  "label": "Гость 1 · имя",
+  "value": "Российский Дед Мороз",
+  "selector": "#stars-grid > .star-person:nth-child(1) h3"
+ },
+ {
+  "key": "stars.0.description",
+  "group": "Звёздные поздравления",
+  "label": "Гость 1 · подпись",
+  "value": "Поздравление скоро появится",
+  "selector": "#stars-grid > .star-person:nth-child(1) p"
+ },
+ {
+  "key": "stars.1.name",
+  "group": "Звёздные поздравления",
+  "label": "Гость 2 · имя",
+  "value": "Эльдар Джарахов",
+  "selector": "#stars-grid > .star-person:nth-child(2) h3"
+ },
+ {
+  "key": "stars.1.description",
+  "group": "Звёздные поздравления",
+  "label": "Гость 2 · подпись",
+  "value": "Поздравление скоро появится",
+  "selector": "#stars-grid > .star-person:nth-child(2) p"
+ },
+ {
+  "key": "stars.2.name",
+  "group": "Звёздные поздравления",
+  "label": "Гость 3 · имя",
+  "value": "Soda Luv",
+  "selector": "#stars-grid > .star-person:nth-child(3) h3"
+ },
+ {
+  "key": "stars.2.description",
+  "group": "Звёздные поздравления",
+  "label": "Гость 3 · подпись",
+  "value": "Поздравление скоро появится",
+  "selector": "#stars-grid > .star-person:nth-child(3) p"
+ },
+ {
+  "key": "legal.copy",
+  "group": "Подвал и документы",
+  "label": "Условия участия",
+  "value": "*Выходя в прямой эфир, отправляя сообщения в мессенджеры Telegram и MAX и/или в чат, вы свободно и своей волей даёте компаниям ООО «Cистема ПБО» (г.Москва, Валовая улица, д. 26), ООО «Технологии - и точка» (115054, г. Москва, ул. Валовая, д. 26),  ООО «ДВРП» (г. Владивосток, Океанский проспект, дом 17, этаж 11, помещение № Т 1/1), ООО «Развитие РОСТ» (111024, г. Москва, ул. Душинская, д. 7, стр. 1), ООО «Кавказ и точка» (ООО «КИТ»), ИНН 0700015813, ОГРН 1240700001805, адрес места нахождения и почтовый адрес 360003, Кабардино-Балкарская Республика, город Нальчик, улица Кирова, дом 1д, этаж 4 помещение 410, ООО «Региональная сеть предприятий питания» (ООО «СПП»), ИНН 7703406825, ОГРН 1167746195011, адрес места нахождения и почтовый адрес: 123112, г. Москва, Пресненская набережная, д.12, ООО «Мегаполис Медиа» (г. Москва, Старопименовский пер., д.8), ООО «Селектел» (196006, г. Санкт-Петербург, ул. Цветочная, д. 21, лит. А) согласие на обработку (сбор, запись, систематизацию, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передачу (предоставление, доступ), обезличивание, блокирование, удаление, уничтожение) персональных данных, указанных в вашем сообщении ( в т.ч. ФИО, сведений о месте работы и должности) в целях участия в акции «Вместе радио». Данное согласие действует до 31 декабря 2026 года и может быть отозвано вами посредством обращения к своему работодателю.",
+  "selector": "#legal-copy"
+ },
+ {
+  "key": "quiz.description",
+  "group": "Тест",
+  "label": "Вступление",
+  "value": "Декабрь — жаркая пора! В ПБО дел невпроворот, дома тоже некогда скучать. Ответь на пять вопросов и узнай свой новогодний супернавык!",
+  "selector": "#quiz-box > p"
+ },
+ {
+  "key": "quiz.question.0",
+  "group": "Тест",
+  "label": "Вопрос 1",
+  "value": "До Нового года неделя, а ты ещё не купил ни одного подарка. Твои действия?",
+  "selector": "#quiz-box .quiz-question"
+ },
+ {
+  "key": "quiz.answer.0.0",
+  "group": "Тест",
+  "label": "Вопрос 1 · ответ А",
+  "value": "Спокойно! Зато у меня уже есть список.",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.answer.0.1",
+  "group": "Тест",
+  "label": "Вопрос 1 · ответ Б",
+  "value": "Закажу всё за один вечер. Доставка, не подведи!",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.answer.0.2",
+  "group": "Тест",
+  "label": "Вопрос 1 · ответ В",
+  "value": "Сделаю подарки своими руками. Зато от души!",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.question.1",
+  "group": "Тест",
+  "label": "Вопрос 2",
+  "value": "К вам в ПБО заглянул Дед Мороз и просит устроить его на работу. Что ответишь?",
+  "selector": "#quiz-box .quiz-question"
+ },
+ {
+  "key": "quiz.answer.1.0",
+  "group": "Тест",
+  "label": "Вопрос 2 · ответ А",
+  "value": "Для начала пройдём собеседование. Какие у тебя суперспособности?",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.answer.1.1",
+  "group": "Тест",
+  "label": "Вопрос 2 · ответ Б",
+  "value": "Отлично! Будешь отвечать за праздничное настроение.",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.answer.1.2",
+  "group": "Тест",
+  "label": "Вопрос 2 · ответ В",
+  "value": "Берём! Но сначала реши, куда девать оленей.",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.question.2",
+  "group": "Тест",
+  "label": "Вопрос 3",
+  "value": "Вдруг на «Вместе радио» заиграла твоя любимая новогодняя песня! Твоя реакция?",
+  "selector": "#quiz-box .quiz-question"
+ },
+ {
+  "key": "quiz.answer.2.0",
+  "group": "Тест",
+  "label": "Вопрос 3 · ответ А",
+  "value": "Работаю с двойным азартом! В голове уже целый концерт.",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.answer.2.1",
+  "group": "Тест",
+  "label": "Вопрос 3 · ответ Б",
+  "value": "Объявляю коллегам: «Это моя песня!» И подпеваю во весь голос.",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.answer.2.2",
+  "group": "Тест",
+  "label": "Вопрос 3 · ответ В",
+  "value": "Вот это повод передать привет всей команде! Бегу писать в чат.",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.question.3",
+  "group": "Тест",
+  "label": "Вопрос 4",
+  "value": "В вашем ПБО решили снять новогодний ролик для всей компании. Какую роль возьмёшь?",
+  "selector": "#quiz-box .quiz-question"
+ },
+ {
+  "key": "quiz.answer.3.0",
+  "group": "Тест",
+  "label": "Вопрос 4 · ответ А",
+  "value": "Дайте мне камеру! Буду режиссёром и оператором в одном лице.",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.answer.3.1",
+  "group": "Тест",
+  "label": "Вопрос 4 · ответ Б",
+  "value": "Кто тут у нас самый артистичный? Собираю команду мечты!",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.answer.3.2",
+  "group": "Тест",
+  "label": "Вопрос 4 · ответ В",
+  "value": "Только главную роль! Ну или хотя бы роль ёлки.",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.question.4",
+  "group": "Тест",
+  "label": "Вопрос 5",
+  "value": "В канун Нового года тебе разрешили придумать одно необычное комбо для «Вкусно — и точка». Что выберешь?",
+  "selector": "#quiz-box .quiz-question"
+ },
+ {
+  "key": "quiz.answer.4.0",
+  "group": "Тест",
+  "label": "Вопрос 5 · ответ А",
+  "value": "Комбо «Всё успеть» — еда, подарок и готовый список дел.",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.answer.4.1",
+  "group": "Тест",
+  "label": "Вопрос 5 · ответ Б",
+  "value": "Комбо «Для всей команды» — чтобы хватило каждому!",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.answer.4.2",
+  "group": "Тест",
+  "label": "Вопрос 5 · ответ В",
+  "value": "Комбо «Праздник каждый день» — с праздничным сюрпризом внутри коробки!",
+  "selector": "#quiz-box .quiz-answer"
+ },
+ {
+  "key": "quiz.result.0.title",
+  "group": "Тест",
+  "label": "Результат 1 · заголовок",
+  "value": "Новогодний турборежим",
+  "selector": "#quiz-box .quiz-result h3"
+ },
+ {
+  "key": "quiz.result.0.text",
+  "group": "Тест",
+  "label": "Результат 1 · описание",
+  "value": "Ты умеешь действовать быстро, находить решения на ходу и успевать даже тогда, когда кажется, что времени совсем нет. Декабрь у тебя проходит на полной скорости! Но главное — ты всегда находишь время на праздник. Ну, почти всегда!",
+  "selector": "#quiz-box .quiz-result p"
+ },
+ {
+  "key": "quiz.result.1.title",
+  "group": "Тест",
+  "label": "Результат 2 · заголовок",
+  "value": "Душа новогодней команды",
+  "selector": "#quiz-box .quiz-result h3"
+ },
+ {
+  "key": "quiz.result.1.text",
+  "group": "Тест",
+  "label": "Результат 2 · описание",
+  "value": "Для тебя главный ингредиент праздника — люди рядом. Ты умеешь поддержать, объединить и сделать настроение чуть лучше. С тобой и смена веселее, и Новый год душевнее!",
+  "selector": "#quiz-box .quiz-result p"
+ },
+ {
+  "key": "quiz.result.2.title",
+  "group": "Тест",
+  "label": "Результат 3 · заголовок",
+  "value": "Генератор праздничного настроения",
+  "selector": "#quiz-box .quiz-result h3"
+ },
+ {
+  "key": "quiz.result.2.text",
+  "group": "Тест",
+  "label": "Результат 3 · описание",
+  "value": "Кажется, у тебя Новый год начинается раньше, чем загораются гирлянды! Ты готов шутить, подпевать и превращать обычный день в маленький праздник. С тобой скучно точно не будет!",
+  "selector": "#quiz-box .quiz-result p"
+ },
+ {
+  "key": "quiz.8e0a754fafea",
+  "group": "Тест",
+  "label": "Кнопка",
+  "value": "НАЧАТЬ ТЕСТ",
+  "selector": "#quiz-box button"
+ },
+ {
+  "key": "quiz.08a53b615d55",
+  "group": "Тест",
+  "label": "Кнопка",
+  "value": "ПРОЙТИ ЕЩЁ РАЗ",
+  "selector": "#quiz-box button"
+ },
+ {
+  "key": "quiz.87d940e3e4cb",
+  "group": "Тест",
+  "label": "Надзаголовок результата",
+  "value": "ТВОЙ НОВОГОДНИЙ СУПЕРНАВЫК",
+  "selector": "#quiz-box .quiz-result .eyebrow"
+ },
+ {
+  "key": "quiz.11d7619ae549",
+  "group": "Тест",
+  "label": "Номер вопроса",
+  "value": "Вопрос {номер} из 5",
+  "selector": "#quiz-box .quiz-progress",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "quiz.98e66b6a501a",
+  "group": "Тест",
+  "label": "Номер вопроса",
+  "value": "{номер} / 5",
+  "selector": "#quiz-box > .eyebrow"
+ },
+ {
+  "key": "player.8dc58548cb4c",
+  "group": "Радиоплеер",
+  "label": "Статус плеера",
+  "value": "Вместе радио · прямой эфир",
+  "selector": "#radio-status"
+ },
+ {
+  "key": "player.f3377e3ee4c7",
+  "group": "Радиоплеер",
+  "label": "Статус плеера",
+  "value": "Демозапись · анимация не загрузилась",
+  "selector": "#radio-status"
+ },
+ {
+  "key": "player.ac8a181fd893",
+  "group": "Радиоплеер",
+  "label": "Статус плеера",
+  "value": "Не удалось включить демозапись. Попробуйте ещё раз.",
+  "selector": "#radio-status"
+ },
+ {
+  "key": "player.bfc7f4ebaa46",
+  "group": "Радиоплеер",
+  "label": "Кнопка плеера",
+  "value": "ВМЕСТЕ РАДИО",
+  "selector": "#player-label"
+ },
+ {
+  "key": "player.dfdee57270ae",
+  "group": "Радиоплеер",
+  "label": "Кнопка плеера",
+  "value": "МЫ НА ВОЛНЕ",
+  "selector": "#player-label"
+ },
+ {
+  "key": "player.99fa3d19d35e",
+  "group": "Радиоплеер",
+  "label": "Доступное название",
+  "value": "Приостановить радио",
+  "selector": "#radio-button",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "player.95ad43dcdd00",
+  "group": "Радиоплеер",
+  "label": "Доступное название",
+  "value": "Слушать радио",
+  "selector": "#radio-button",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "player.37c16b0c8737",
+  "group": "Радиоплеер",
+  "label": "Уведомление",
+  "value": "Нажми кнопку радио, чтобы продолжить прослушивание.",
+  "selector": "#toast"
+ },
+ {
+  "key": "player.8095ea7e74a8",
+  "group": "Радиоплеер",
+  "label": "Уведомление",
+  "value": "Не удалось начать поздравление. Нажми ещё раз.",
+  "selector": "#toast"
+ },
+ {
+  "key": "player.4db899be5fce",
+  "group": "Радиоплеер",
+  "label": "Уведомление",
+  "value": "Запись временно недоступна.",
+  "selector": "#toast"
+ },
+ {
+  "key": "player.d21269d24963",
+  "group": "Радиоплеер",
+  "label": "Уведомление",
+  "value": "Аудио временно недоступно. Попробуй ещё раз.",
+  "selector": "#toast"
+ },
+ {
+  "key": "hero.d28ce08ae4ee",
+  "group": "Главный экран",
+  "label": "Кнопка вступления",
+  "value": "Включить звук",
+  "selector": "#intro-sound"
+ },
+ {
+  "key": "hero.96ce0c7eed5c",
+  "group": "Главный экран",
+  "label": "Кнопка вступления",
+  "value": "Повторить со звуком",
+  "selector": "#intro-sound"
+ },
+ {
+  "key": "hero.59161073fc2e",
+  "group": "Главный экран",
+  "label": "Кнопка вступления",
+  "value": "Готовим вступление…",
+  "selector": "#intro-sound"
+ },
+ {
+  "key": "hero.0481f7d098b5",
+  "group": "Главный экран",
+  "label": "Кнопка вступления",
+  "value": "Повторить вступление",
+  "selector": "#intro-sound"
+ },
+ {
+  "key": "hero.3f1012f282c7",
+  "group": "Главный экран",
+  "label": "Кнопка звука",
+  "value": "Включить звук",
+  "selector": ".intro-audio-hint"
+ },
+ {
+  "key": "hero.64ad8c5b12e0",
+  "group": "Главный экран",
+  "label": "Кнопка звука",
+  "value": "Звук включён",
+  "selector": "#effects-mute"
+ },
+ {
+  "key": "hero.6bedcd8630a6",
+  "group": "Главный экран",
+  "label": "Доступное название",
+  "value": "Выключить звуки сайта",
+  "selector": "#effects-mute",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "hero.70bdd98e1abd",
+  "group": "Главный экран",
+  "label": "Уведомление",
+  "value": "Вступление не загрузилось. Нажмите «Повторить вступление».",
+  "selector": "#toast"
+ },
+ {
+  "key": "hero.68a7b7f9d71b",
+  "group": "Главный экран",
+  "label": "Уведомление",
+  "value": "Нажмите «Смотреть со звуком», чтобы запустить вступление.",
+  "selector": "#toast"
+ },
+ {
+  "key": "hero.4b80b3f3ddf6",
+  "group": "Главный экран",
+  "label": "Уведомление",
+  "value": "Нажмите ещё раз, чтобы включить звук.",
+  "selector": "#toast"
+ },
+ {
+  "key": "legal.baa78b0a7123",
+  "group": "Подвал и документы",
+  "label": "Кнопка",
+  "value": "Включить анимацию",
+  "selector": "#motion-toggle"
+ },
+ {
+  "key": "game.b387fe3516ae",
+  "group": "Игра · подсказки и результаты",
+  "label": "Заголовок заказа",
+  "value": "Мы — команда",
+  "selector": "#game-shift-title"
+ },
+ {
+  "key": "game.4c073dcf9144",
+  "group": "Игра · подсказки и результаты",
+  "label": "Заголовок заказа",
+  "value": "Забота о тех, кто рядом",
+  "selector": "#game-shift-title"
+ },
+ {
+  "key": "game.b2a54a954fda",
+  "group": "Игра · подсказки и результаты",
+  "label": "Начало заказа",
+  "value": "Первые гости уже здесь. Приготовь 3 порции вовремя.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.92f689e6b30d",
+  "group": "Игра · подсказки и результаты",
+  "label": "Начало заказа",
+  "value": "Ещё 4 порции. Зови команду, когда нужна подстраховка.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.9b756d0287d4",
+  "group": "Игра · подсказки и результаты",
+  "label": "Начало заказа",
+  "value": "Финальные 5 порций — и праздничный сюрприз для всех!",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.06d8ea858db9",
+  "group": "Игра · подсказки и результаты",
+  "label": "Действие игрока",
+  "value": "Скоро новая",
+  "selector": "#grill-controls .grill-action span"
+ },
+ {
+  "key": "game.8cdb5168a677",
+  "group": "Игра · подсказки и результаты",
+  "label": "Действие игрока",
+  "value": "Готовится",
+  "selector": "#grill-controls .grill-action span"
+ },
+ {
+  "key": "game.ff9744db7fd5",
+  "group": "Игра · подсказки и результаты",
+  "label": "Действие игрока",
+  "value": "Перевернуть",
+  "selector": "#grill-controls .grill-action span"
+ },
+ {
+  "key": "game.8c413cc63874",
+  "group": "Игра · подсказки и результаты",
+  "label": "Действие игрока",
+  "value": "Вторая сторона",
+  "selector": "#grill-controls .grill-action span"
+ },
+ {
+  "key": "game.7ecf47e706c4",
+  "group": "Игра · подсказки и результаты",
+  "label": "Действие игрока",
+  "value": "Подать",
+  "selector": "#grill-controls .grill-action span"
+ },
+ {
+  "key": "game.82dedc9ea241",
+  "group": "Игра · подсказки и результаты",
+  "label": "Действие игрока",
+  "value": "Очистить",
+  "selector": "#grill-controls .grill-action span"
+ },
+ {
+  "key": "game.0fa41e702cc4",
+  "group": "Игра · подсказки и результаты",
+  "label": "Радио в игре",
+  "value": "Радио вкл.",
+  "selector": "#game-radio"
+ },
+ {
+  "key": "game.a60025f6e7a0",
+  "group": "Игра · подсказки и результаты",
+  "label": "Радио в игре",
+  "value": "Радио выкл.",
+  "selector": "#game-radio"
+ },
+ {
+  "key": "game.037151f4927f",
+  "group": "Игра · подсказки и результаты",
+  "label": "Заголовок",
+  "value": "Готовим вместе",
+  "selector": ".grill-fallback strong"
+ },
+ {
+  "key": "game.740bfe822b91",
+  "group": "Игра · подсказки и результаты",
+  "label": "Текст",
+  "value": "Объёмная сцена недоступна на этом устройстве. Все четыре позиции работают кнопками ниже.",
+  "selector": ".grill-fallback p"
+ },
+ {
+  "key": "game.bb3d116d4060",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "3D-сцена остановилась. Можно продолжить кнопками ниже.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.fc5d62788a39",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Точно вовремя! Гость доволен.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.6d0f19a258e0",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Отличная подача. Продолжай!",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.75ce35a572b0",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Дождись сигнала «Перевернуть» или «Подать».",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.7e39fa9df416",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Эту порцию не подаём. Очисти позицию и начни заново.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.11e95a2e7084",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Команда рядом: перевернули готовые стороны и очистили гриль!",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.41c510fbc91c",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Смена остановлена. Снеговик-пожарный уже спешит!",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.2ec9ae780d20",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Смена закончилась. За качество спасибо — теперь попробуем быстрее.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.1234179121bc",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Не удалось запустить ролик. Попробуйте ещё раз.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.b40ab0bab416",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Пауза. Заказы и время подождут.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.7f91ac716572",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Продолжаем готовить вместе!",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.8e03c6efa056",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Подай 3 порции, чтобы зарядить помощь.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.83c7db004129",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Сейчас помощь не нужна. Прибережём её до сигнала!",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.7f56246b2ea1",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Вернись к грилю и нажми «Продолжить».",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.aabaade969ca",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Снеговик подстрахует: готовые порции пока не подгорают.",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.a866a5593775",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Нажимай на позицию: сначала «Перевернуть», затем «Подать».",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.4cb8c40a0c0b",
+  "group": "Игра · подсказки и результаты",
+  "label": "Игровая подсказка",
+  "value": "Пауза после перерыва. Нажми «Продолжить».",
+  "selector": "#game-hint"
+ },
+ {
+  "key": "game.9c8705765a51",
+  "group": "Игра · подсказки и результаты",
+  "label": "Бонус",
+  "value": "Снежная подстраховка! 7 секунд ничего не подгорит.",
+  "selector": "#game-event, #game-hint"
+ },
+ {
+  "key": "game.25509d3c7e06",
+  "group": "Игра · подсказки и результаты",
+  "label": "Бонус",
+  "value": "Спасибо от гостя: +50 праздничных очков!",
+  "selector": "#game-event, #game-hint"
+ },
+ {
+  "key": "game.c99b39534cca",
+  "group": "Игра · подсказки и результаты",
+  "label": "Бонус",
+  "value": "Вместе быстрее! Помощь команды снова готова.",
+  "selector": "#game-event, #game-hint"
+ },
+ {
+  "key": "game.c13a9bec0024",
+  "group": "Игра · подсказки и результаты",
+  "label": "Кнопка игры",
+  "value": "ИГРАТЬ ЕЩЁ",
+  "selector": "#game-start"
+ },
+ {
+  "key": "game.be1c01c4e3d6",
+  "group": "Игра · подсказки и результаты",
+  "label": "Кнопка игры",
+  "value": "СОБИРАЕМ ГРИЛЬ…",
+  "selector": "#game-start"
+ },
+ {
+  "key": "game.ccedd8810c50",
+  "group": "Игра · подсказки и результаты",
+  "label": "Финал · заголовок",
+  "value": "ВМЕСТЕ — ПОЛУЧИЛОСЬ!",
+  "selector": "#game-result-title"
+ },
+ {
+  "key": "game.22e0ce12f4d0",
+  "group": "Игра · подсказки и результаты",
+  "label": "Финал · заголовок",
+  "value": "ЕЩЁ ОДНА СМЕНА?",
+  "selector": "#game-result-title"
+ },
+ {
+  "key": "game.275e51350362",
+  "group": "Игра · подсказки и результаты",
+  "label": "Финал · заголовок",
+  "value": "СНЕГОВИК СПЕШИТ НА ПОМОЩЬ!",
+  "selector": "#game-result-title"
+ },
+ {
+  "key": "game.9adcd06f1df6",
+  "group": "Игра · подсказки и результаты",
+  "label": "Финал · текст",
+  "value": "Все три задания выполнены. {порции} порций, {очки} праздничных очков. Спасибо команде!",
+  "selector": "#game-result-copy"
+ },
+ {
+  "key": "game.04b4a9df9b31",
+  "group": "Игра · подсказки и результаты",
+  "label": "Финал · текст",
+  "value": "Подано {порции} из 12 порций. Попробуй ещё раз: помощь команды выручит в самый жаркий момент.",
+  "selector": "#game-result-copy"
+ },
+ {
+  "key": "game.72e96dfa9250",
+  "group": "Игра · подсказки и результаты",
+  "label": "Финал · текст",
+  "value": "Все четыре порции подгорели — гриль перегрелся. Пожарная команда уже здесь. Попробуем ещё раз вместе!",
+  "selector": "#game-result-copy"
+ },
+ {
+  "key": "game.5166d2c0b98e",
+  "group": "Игра · подсказки и результаты",
+  "label": "Статус мультфильма",
+  "value": "Финал открыт. Нажми, чтобы посмотреть мультфильм.",
+  "selector": "#game-film-status"
+ },
+ {
+  "key": "game.b9c3d020bbac",
+  "group": "Игра · подсказки и результаты",
+  "label": "Статус мультфильма",
+  "value": "Гриль спасён! Начнём новую смену?",
+  "selector": "#game-film-status"
+ },
+ {
+  "key": "game.1b5b6a5aeb3c",
+  "group": "Игра · подсказки и результаты",
+  "label": "Статус мультфильма",
+  "value": "Праздник готов. Этот финал — для всей команды.",
+  "selector": "#game-film-status"
+ },
+ {
+  "key": "game.a9a9914541f5",
+  "group": "Игра · подсказки и результаты",
+  "label": "Статус мультфильма",
+  "value": "Финал открыт. Ролик не загрузился — повторите просмотр.",
+  "selector": "#game-film-status"
+ },
+ {
+  "key": "game.748f3e93a225",
+  "group": "Игра · подсказки и результаты",
+  "label": "Кнопка просмотра",
+  "value": "ПОВТОРИТЬ МУЛЬТИК",
+  "selector": "#game-film-play"
+ },
+ {
+  "key": "game.d13bf1509e4a",
+  "group": "Игра · подсказки и результаты",
+  "label": "Звук",
+  "value": "Звук вкл.",
+  "selector": "#game-sound"
+ },
+ {
+  "key": "game.97448c6da7f4",
+  "group": "Игра · подсказки и результаты",
+  "label": "Пауза",
+  "value": "Продолжить",
+  "selector": "#game-pause"
+ },
+ {
+  "key": "game.c8975e3ad9c1",
+  "group": "Игра · подсказки и результаты",
+  "label": "Помощь",
+  "value": "ПОМОЩЬ КОМАНДЫ",
+  "selector": "#game-help span"
+ },
+ {
+  "key": "game.9baa1e0efba2",
+  "group": "Игра · подсказки и результаты",
+  "label": "Помощь",
+  "value": "ПОМОЩЬ КОМАНДЫ · {заряд}/3",
+  "selector": "#game-help span"
+ },
+ {
+  "key": "game.112df71ac45f",
+  "group": "Игра · подсказки и результаты",
+  "label": "Номер позиции",
+  "value": "Позиция {номер}",
+  "selector": "#grill-controls .grill-action span"
+ },
+ {
+  "key": "game.61bd1ae53535",
+  "group": "Игра · подсказки и результаты",
+  "label": "Доступное название позиции",
+  "value": "Позиция {номер}: {действие}",
+  "selector": "#grill-controls .grill-action",
+  "attribute": "aria-label"
+ },
+ {
+  "key": "chat.studio.0",
+  "group": "Чат",
+  "label": "Состояние · Сообщения публикуются после проверки.",
+  "value": "Сообщения публикуются после проверки.",
+  "selector": "#chat-status"
+ },
+ {
+  "key": "chat.studio.1",
+  "group": "Чат",
+  "label": "Состояние · Чат открыт.",
+  "value": "Чат открыт.",
+  "selector": "#chat-status"
+ },
+ {
+  "key": "chat.studio.2",
+  "group": "Чат",
+  "label": "Состояние · Приём сообщений закрыт.",
+  "value": "Приём сообщений закрыт.",
+  "selector": "#chat-status"
+ },
+ {
+  "key": "chat.studio.3",
+  "group": "Чат",
+  "label": "Состояние · Спасибо! Сообщение отправлено на проверку.",
+  "value": "Спасибо! Сообщение отправлено на проверку.",
+  "selector": "#chat-status"
+ },
+ {
+  "key": "chat.studio.4",
+  "group": "Чат",
+  "label": "Состояние · Ваше сообщение опубликовано.",
+  "value": "Ваше сообщение опубликовано.",
+  "selector": "#chat-status"
+ },
+ {
+  "key": "radio.studio.0",
+  "group": "Плеер",
+  "label": "Состояние · Звук отключён",
+  "value": "Звук отключён",
+  "selector": "#radio-status"
+ },
+ {
+  "key": "radio.studio.1",
+  "group": "Плеер",
+  "label": "Состояние · Радио выключено",
+  "value": "Радио выключено",
+  "selector": "#radio-status"
+ },
+ {
+  "key": "radio.studio.2",
+  "group": "Плеер",
+  "label": "Состояние · В эфирном плеере · демотрек",
+  "value": "В эфирном плеере · демотрек",
+  "selector": "#radio-status"
+ },
+ {
+  "key": "period.studio.0",
+  "group": "Главный экран",
+  "label": "Состояние · До эфира",
+  "value": "До эфира",
+  "selector": "#site-period"
+ },
+ {
+  "key": "period.studio.1",
+  "group": "Главный экран",
+  "label": "Состояние · В эфире",
+  "value": "В эфире",
+  "selector": "#site-period"
+ },
+ {
+  "key": "period.studio.2",
+  "group": "Главный экран",
+  "label": "Состояние · Эфир завершён",
+  "value": "Эфир завершён",
+  "selector": "#site-period"
+ },
+ {
+  "key": "game.studio.0",
+  "group": "Игра",
+  "label": "Состояние · Смена завершена. Снеговик спас гриль!",
+  "value": "Смена завершена. Снеговик спас гриль!",
+  "selector": "#game-film-status"
+ }
+]

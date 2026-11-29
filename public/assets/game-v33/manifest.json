@@ -1,0 +1,38 @@
+{
+  "source": "Seedance 2.5",
+  "grillJob": "b03b8344-afcb-4cb7-824e-722a06dcda48",
+  "pattyJob": "f6a0e63e-c496-4148-a74f-e485fd1a11d5",
+  "fps": 16,
+  "frames": 128,
+  "tile": 384,
+  "columns": 4,
+  "perPage": 16,
+  "pages": [
+    "patty-0.webp",
+    "patty-1.webp",
+    "patty-2.webp",
+    "patty-3.webp",
+    "patty-4.webp",
+    "patty-5.webp",
+    "patty-6.webp",
+    "patty-7.webp"
+  ],
+  "anchors": [
+    [
+      0.278,
+      0.424
+    ],
+    [
+      0.564,
+      0.324
+    ],
+    [
+      0.427,
+      0.554
+    ],
+    [
+      0.729,
+      0.425
+    ]
+  ]
+}
