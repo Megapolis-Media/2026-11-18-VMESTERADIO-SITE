@@ -32,6 +32,8 @@ docker compose --project-name vmesteradio --env-file /srv/vmesteradio-production
 
 Если каталог получен через git archive, задайте VMESTERADIO_REVISION равным проверенному SHA вручную. Пароль вводится дважды в интерактивном терминале, минимум 12 символов. Не помещайте его в командную строку, workflow или переписку.
 
+Для входа владельца только по паролю установите `RADIO_OWNER_PASSWORD_ONLY=1` в app.env и укажите в `RADIO_ADMIN_EMAIL` первым внутренний идентификатор, например `owner@example.invalid`. Создайте для него случайный пароль из шести печатных ASCII-символов командой account. Владелец вводит пароль на `/admin/login`, сотрудники могут войти со своими учётными данными через `/admin/login?staff=1`.
+
 4. Проверьте приложение до переключения nginx:
 
 ```bash

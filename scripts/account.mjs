@@ -1,9 +1,11 @@
 import {readFile,writeFile,mkdir,rename,stat} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {hashPassword} from '../server/auth.mjs';
+import {isOwnerCode} from '../server/owner-login.mjs';
 const [action,emailArg]=process.argv.slice(2),email=emailArg?.trim().toLowerCase();
 if(!['set','remove'].includes(action)||!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw Error('Usage: npm run account -- set|remove email@example.com');
 const filename=resolve(process.env.ACCOUNTS_FILE||'./data/accounts.json');
+const ownerCode=process.env.RADIO_OWNER_PASSWORD_ONLY==='1'&&email===process.env.RADIO_ADMIN_EMAIL?.split(',')[0].trim().toLowerCase();
 await mkdir(dirname(filename),{recursive:true});
 let accounts={};try{accounts=JSON.parse(await readFile(filename,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
 const stamp=await stat(filename).then(x=>x.mtimeMs).catch(()=>0);
@@ -25,8 +27,11 @@ else{
    process.stdin.on('data',input)
   })
  }
- const first=await password('Password (12+ characters): '),second=await password('Repeat password: ');
- if(first.length<12||first.length>500||first!==second)throw Error('Passwords must match and contain 12–500 characters.');
+ const first=await password(ownerCode?'Owner password (6 printable ASCII characters): ':'Password (12+ characters): ');
+ const second=await password('Repeat password: ');
+ if(first!==second)throw Error('Passwords must match.');
+ if(ownerCode?!isOwnerCode(first):first.length<12||first.length>500)
+  throw Error(ownerCode?'Owner password must contain exactly 6 printable ASCII characters.':'Password must contain 12–500 characters.');
  accounts[email]=await hashPassword(first)
 }
 if(await stat(filename).then(x=>x.mtimeMs).catch(()=>0)!==stamp)throw Error('Accounts changed concurrently. Run again.');
