@@ -71,7 +71,7 @@ function validate(s){
  return Object.fromEntries(Object.keys(defaults).map(k=>[k,s[k]]))
 }
 async function input(req,limit){requireValue(req.headers.get('Content-Type')?.startsWith('application/json'),'Ожидается JSON.',415);requireValue(Number(req.headers.get('Content-Length')||0)<=limit,'Слишком большой запрос.',413);const t=await req.text();requireValue(t.length<=limit,'Слишком большой запрос.',413);try{return JSON.parse(t)}catch{throw new Problem(400,'Некорректный запрос.')}}
-function owner(req,env){const email=req.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();return Boolean(email&&env.RADIO_ADMIN_EMAIL?.toLowerCase().split(',').map(x=>x.trim()).includes(email))}
+function owner(req,env){if(env.PASSWORD_ONLY)return env.ADMIN_ROLE==='owner';const email=req.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();return Boolean(email&&env.RADIO_ADMIN_EMAIL?.toLowerCase().split(',').map(x=>x.trim()).includes(email))}
 const statuses=['pending','published','rejected'];
 function dateLimit(day,upper){if(!day)return upper?253402300799:0;
  requireValue(/^\d{4}-\d\d-\d\d$/.test(day)&&new Date(day+'T00:00:00Z').toJSON()?.slice(0,10)===day,'Проверьте дату.');
@@ -113,15 +113,16 @@ async function route(req,env){
  const key=path.slice(7);if(!/^[a-f0-9-]+\.(mp3|m4a|jpg|png|webp|pdf)$/.test(key)||!env.BUCKET)return new Response('Не найдено',{status:404});
  const obj=await env.BUCKET.get(key,{range:req.headers});if(!obj)return new Response('Не найдено',{status:404});const headers=new Headers({'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff','Accept-Ranges':'bytes'});obj.writeHttpMetadata(headers);headers.set('ETag',obj.httpEtag);if(obj.range){headers.set('Content-Range',`bytes ${obj.range.offset}-${obj.range.offset+obj.range.length-1}/${obj.size}`);headers.set('Content-Length',String(obj.range.length))}else headers.set('Content-Length',String(obj.size));return new Response(method==='HEAD'?null:obj.body,{status:obj.range?206:200,headers});
  }
- const isModerator=async()=>{const email=req.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();return !!email&&!!await db.prepare('SELECT 1 FROM radio_moderators WHERE email=?').bind(email).first()};
+ const isModerator=async()=>{if(env.PASSWORD_ONLY)return env.ADMIN_ROLE==='moderator';const email=req.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();return !!email&&!!await db.prepare('SELECT 1 FROM radio_moderators WHERE email=?').bind(email).first()};
  if(path.startsWith('/chatmedia/'))return await portalRoute(req,env,{db,path,method,u,current,input,requireValue,uuid,now,owner,isModerator});
  if(!path.startsWith('/api/'))return env.ASSETS?env.ASSETS.fetch(req):new Response('Страница не найдена',{status:404});
  if(method!=='GET'){const origin=req.headers.get('origin');requireValue(!origin||origin===u.origin,'Запрос с другого сайта отклонён.',403)}
  if(path.startsWith('/api/admin/')){
  const admin=owner(req,env),email=req.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
- const moderator=!admin&&email&&['/api/admin/chat','/api/admin/chat-access'].includes(path)&&await db.prepare('SELECT 1 FROM radio_moderators WHERE email=?').bind(email).first();
- const operator=path==='/api/admin/tracks'&&!admin&&email&&await db.prepare('SELECT 1 FROM radio_operators WHERE email=?').bind(email).first();
+ const moderator=!admin&&['/api/admin/chat','/api/admin/chat-access'].includes(path)&&await isModerator();
+ const operator=path==='/api/admin/tracks'&&(env.PASSWORD_ONLY?env.ADMIN_ROLE==='operator':!admin&&email&&await db.prepare('SELECT 1 FROM radio_operators WHERE email=?').bind(email).first());
  requireValue(admin||moderator||operator,'Войдите в аккаунт с доступом к этому разделу.',403);
+ if(env.PASSWORD_ONLY&&['/api/admin/operators','/api/admin/moderators'].includes(path))return new Response(null,{status:404});
  if(path==='/api/admin/operators'){
   if(method==='GET')return json((await db.prepare('SELECT email FROM radio_operators ORDER BY email').all()).results.map(row=>row.email));
   if(method==='PUT'||method==='DELETE'){
@@ -141,7 +142,7 @@ async function route(req,env){
     db.prepare(`SELECT id,created,payload FROM radio_submissions WHERE kind='requests' AND status=? ORDER BY created ${order},id ${order} LIMIT ?`).bind(status,limit),
     db.prepare("SELECT status,COUNT(*) n FROM radio_submissions WHERE kind='requests' GROUP BY status")
    ]);
-   return json({owner:!!admin,rows:page.results.map(r=>({...r,payload:JSON.parse(r.payload)})),counts:Object.fromEntries(summary.results.map(r=>[r.status,r.n]))});
+   return json({owner:!!admin,...(env.PASSWORD_ONLY?{passwordOnly:true}:{}),rows:page.results.map(r=>({...r,payload:JSON.parse(r.payload)})),counts:Object.fromEntries(summary.results.map(r=>[r.status,r.n]))});
   }
   if(method==='PATCH'){
    const v=await input(req,1000);
@@ -167,12 +168,16 @@ async function route(req,env){
  }
 }
  const extension=await portalRoute(req,env,{db,path,method,u,current,input,requireValue,uuid,now,owner,isModerator});if(extension)return extension;
- if(method==='GET'&&['/api/config','/api/admin/config'].includes(path))return json(await current(db));
+ if(method==='GET'&&['/api/config','/api/admin/config'].includes(path)){
+  const config=await current(db);
+  return json(path==='/api/admin/config'&&env.PASSWORD_ONLY?{...config,passwordOnly:true}:config)
+ }
  if(method==='PUT'&&path==='/api/admin/config'){
  const body=await input(req,350000),s=validate(body.settings);requireValue(Number.isSafeInteger(body.revision)&&body.revision>=0,'Настройки устарели.',409);
  const old=body.revision,sql=old===0?'INSERT OR IGNORE INTO radio_settings(id,revision,value) VALUES(1,1,?)':'UPDATE radio_settings SET revision=revision+1,value=? WHERE id=1 AND revision=?';
  const values=old===0?[JSON.stringify(s)]:[JSON.stringify(s),old];const saved=await db.prepare(sql).bind(...values).run();
- requireValue(saved.meta.changes===1,'Настройки уже изменены в другом окне. Обновите страницу и повторите правку.',409);return json(state(s,old+1))}
+ requireValue(saved.meta.changes===1,'Настройки уже изменены в другом окне. Обновите страницу и повторите правку.',409);
+ const config=state(s,old+1);return json(env.PASSWORD_ONLY?{...config,passwordOnly:true}:config)}
  if(method==='GET'&&path==='/api/chat'){
  const items=await db.prepare("SELECT id,author,body,created,image,official,reply_to FROM radio_messages WHERE status='published' ORDER BY created DESC,id DESC LIMIT 60").all();return json(items.results.reverse())}
  if(method==='POST'&&path==='/api/chat'){

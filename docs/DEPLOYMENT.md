@@ -32,7 +32,7 @@ docker compose --project-name vmesteradio --env-file /srv/vmesteradio-production
 
 Если каталог получен через git archive, задайте VMESTERADIO_REVISION равным проверенному SHA вручную. Пароль вводится дважды в интерактивном терминале, минимум 12 символов. Не помещайте его в командную строку, workflow или переписку.
 
-Для входа владельца только по паролю установите `RADIO_OWNER_PASSWORD_ONLY=1` в app.env и укажите в `RADIO_ADMIN_EMAIL` первым внутренний идентификатор, например `owner@example.invalid`. Создайте для него случайный пароль из шести печатных ASCII-символов командой account. Владелец вводит пароль на `/admin/login`, сотрудники могут войти со своими учётными данными через `/admin/login?staff=1`.
+Для входа без логинов установите `RADIO_PASSWORD_ONLY=1` в app.env и укажите внутренний идентификатор владельца в `RADIO_ADMIN_EMAIL`, например `owner@example.invalid`. Выполните команду account с `set owner`, `set moderator` и `set operator` для трёх разных случайных паролей из шести печатных ASCII-символов. Все роли входят через `/admin/login` и сразу попадают в свой кабинет.
 
 4. Проверьте приложение до переключения nginx:
 
@@ -61,7 +61,16 @@ curl --output /dev/null --write-out '%{http_code}\n' http://127.0.0.1:18174/api/
 
 ## Учётные записи
 
-В работающем контейнере:
+В режиме входа по паролю укажите роль `owner`, `moderator` или `operator`:
+
+```bash
+docker compose --project-name vmesteradio --env-file /srv/vmesteradio-production/app.env exec web node scripts/account.mjs set moderator
+docker compose --project-name vmesteradio --env-file /srv/vmesteradio-production/app.env exec web node scripts/account.mjs remove moderator
+```
+
+Для немедленного отзыва сеансов после смены или удаления пароля перезапустите контейнер. После десяти неверных попыток нужно дождаться окончания десятиминутного окна.
+
+Для установок с Basic-входом укажите email:
 
 ```bash
 docker compose --project-name vmesteradio --env-file /srv/vmesteradio-production/app.env exec web node scripts/account.mjs set moderator@example.com
@@ -112,6 +121,6 @@ publish.sh проверяет, что запрошен текущий SHA master
 
 ## Выпуск сайта 93
 
-Кабинет музыкальных заказов находится по адресу /admin/tracks/. Создайте оператору локальную учётную запись штатной командой account, затем выдайте доступ на его почту в кабинете. Миграции 0002–0004 применяет сервер. Перед выпуском сохраните базу и каталог загруженных файлов media рядом с ней. При использовании предыдущей версии nginx-конфигурации примените обновлённый client_max_body_size для загрузок до 20 МБ. Ответ радио передаётся потоком через API. Адрес станции и настройки эфира доступны в админке.
+Кабинет музыкальных заказов находится по адресу /admin/tracks/. В режиме входа по паролю оператор получает доступ по паролю роли `operator`. В установках с Basic-входом создайте оператору учётную запись и выдайте доступ на её email в кабинете. Миграции 0002–0004 применяет сервер. Перед выпуском сохраните базу и каталог загруженных файлов media рядом с ней. При использовании предыдущей версии nginx-конфигурации примените обновлённый client_max_body_size для загрузок до 20 МБ. Ответ радио передаётся потоком через API. Адрес станции и настройки эфира доступны в админке.
 
 В каталоге /srv/vmesteradio-production/editorial/93 распакуйте закрытый пакет VmesteRadio-93-server-content.zip с утверждёнными редакцией материалами. Выпускающий скрипт до сборки сверяет SHA-256 всех семи файлов и устанавливает их в каталог приложения. Проверьте комплект перед переключением трафика.

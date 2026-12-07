@@ -8,7 +8,7 @@ import {localBucket} from './media-bucket.mjs';
 import {pipeline} from 'node:stream/promises';
 import {openDatabase} from './database.mjs';
 import {authenticate} from './auth.mjs';
-import {createOwnerLogin} from './owner-login.mjs';
+import {createPasswordLogin,passwordLoginEnabled} from './password-login.mjs';
 import api from './api.mjs';
 
 const root=fileURLToPath(new URL('../public/',import.meta.url)).replace(/\/$/,'');
@@ -19,8 +19,8 @@ export async function createApplication(options={}){
  if(!admin)throw Error('Set RADIO_ADMIN_EMAIL before starting the server.');
  const filename=options.database||process.env.DATABASE_PATH||'./data/radio.sqlite';
  const accounts=options.accounts||process.env.ACCOUNTS_FILE||'./data/accounts.json';
- const passwordOnly=options.ownerPasswordOnly??(process.env.RADIO_OWNER_PASSWORD_ONLY==='1');
- const ownerLogin=passwordOnly?createOwnerLogin({origin,email:admin.split(',')[0].trim().toLowerCase(),accounts}):null;
+ const passwordOnly=options.passwordOnly??options.ownerPasswordOnly??passwordLoginEnabled();
+ const passwordLogin=passwordOnly?createPasswordLogin({origin,admin,accounts}):null;
  await mkdir(dirname(resolve(filename)),{recursive:true});
  const bucket=localBucket(resolve(dirname(filename),'media'));
  const db=openDatabase(filename),attempts=new Map(),authCache=new Map();
@@ -30,29 +30,36 @@ export async function createApplication(options={}){
   const url=new URL(req.url,origin);
   if(url.origin!==origin){res.writeHead(400);res.end();return}
   const adminPath=url.pathname.startsWith('/admin')||url.pathname.startsWith('/api/admin/');
-  if(ownerLogin&&await ownerLogin.route(req,res,url))return;
+  if(passwordLogin&&await passwordLogin.route(req,res,url))return;
   // Identity belongs to this server. Client-supplied identity headers are discarded.
   const headers=new Headers();
   for(const key of ['content-type','content-length','origin','range','x-chat-browser'])if(req.headers[key])headers.set(key,req.headers[key]);
-  const ownerSession=ownerLogin&&ownerLogin.signedIn(req);
-  if(adminPath||(url.pathname.startsWith('/chatmedia/')&&(req.headers.authorization||ownerSession))){
+  const session=passwordLogin?.session(req);
+  const chatMedia=url.pathname.startsWith('/chatmedia/');
+  if(passwordLogin&&(adminPath||chatMedia)){
+   if(session)headers.set('oai-authenticated-user-email',session.email);
+   if(adminPath){
+    res.setHeader('Cache-Control','no-store');
+    const isPage=url.pathname.startsWith('/admin')&&['GET','HEAD'].includes(req.method);
+    if(isPage){
+     const location=session?passwordLogin.adminPageDestination(session,url.pathname):passwordLogin.loginUrl(url.pathname+url.search);
+     if(location){res.writeHead(303,{Location:location});res.end();return}
+    }
+    if(!session){
+     res.writeHead(401,{'Content-Type':'application/json; charset=utf-8'});
+     res.end(JSON.stringify({error:'Войдите на странице /admin/login.'}));return
+    }
+   }
+  }
+  if(!passwordLogin&&(adminPath||(chatMedia&&req.headers.authorization))){
    res.setHeader('Cache-Control','no-store');
-   if(ownerSession)headers.set('oai-authenticated-user-email',ownerLogin.email);
-   else{
     const auth=req.headers.authorization||'';
     const challenge={'WWW-Authenticate':'Basic realm="Vmeste Radio administration", charset="UTF-8"'};
-    if(ownerLogin&&url.pathname.startsWith('/admin')&&url.pathname!=='/admin/login'&&
-       ['GET','HEAD'].includes(req.method)&&!auth){
-     res.writeHead(303,{Location:ownerLogin.loginUrl(url.pathname+url.search)});res.end();return
-    }
-    if(ownerLogin&&!auth&&url.pathname.startsWith('/api/admin/')){
-     res.writeHead(401,challenge);res.end();return
-    }
     const address=req.socket.remoteAddress,now=Date.now(),record=attempts.get(address);
     if(record&&record.until>now&&record.failures>=20){res.writeHead(429,{'Retry-After':'600'});res.end('Too many login attempts. Try again later.');return}
     const cached=authCache.get(auth),validCache=cached&&cached.until>now;
     const email=validCache?cached.email:await authenticate(auth,accounts);
-    if(!email||email===ownerLogin?.email){
+    if(!email){
      if(attempts.size>10000)attempts.clear();
      attempts.set(address,{failures:record?.until>now?record.failures+1:1,until:now+600000});
      res.writeHead(401,challenge);
@@ -61,7 +68,6 @@ export async function createApplication(options={}){
     attempts.delete(address);
     if(authCache.size>200)authCache.clear();
     if(!validCache)authCache.set(auth,{email,until:now+15000});headers.set('oai-authenticated-user-email',email);
-   }
    if(url.pathname==='/admin/login'){
     const target=url.searchParams.get('return_to');
     res.writeHead(303,{Location:target?.startsWith('/admin/')&&!target.startsWith('//')?target:'/admin/'});res.end();return
@@ -74,7 +80,7 @@ export async function createApplication(options={}){
    for await(const chunk of req){size+=chunk.length;if(size>maxBytes){res.writeHead(413);res.end();return}body.push(chunk)}
    const abort=new AbortController();res.once('close',()=>abort.abort());
    const request=new Request(url,{method:req.method,headers,signal:abort.signal,body:body.length?Buffer.concat(body):undefined});
-   const reply=await api.fetch(request,{DB:db,BUCKET:bucket,RADIO_ADMIN_EMAIL:admin});
+   const reply=await api.fetch(request,{DB:db,BUCKET:bucket,RADIO_ADMIN_EMAIL:admin,ADMIN_ROLE:session?.role,PASSWORD_ONLY:passwordOnly});
    res.writeHead(reply.status,Object.fromEntries(reply.headers));if(reply.body)await pipeline(Readable.fromWeb(reply.body),res);else res.end();return
   }
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});res.end();return}

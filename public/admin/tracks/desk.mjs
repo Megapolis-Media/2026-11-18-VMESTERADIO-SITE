@@ -43,7 +43,8 @@ async function refresh(){
    button.querySelector('span').textContent=data.counts[button.dataset.view]||0;
    button.setAttribute('aria-pressed',String(button.dataset.view===view));
   }
-  $('#home').hidden=$('#access').hidden=!data.owner;
+  $('#home').hidden=!data.owner;
+  $('#access').hidden=!data.owner||data.passwordOnly;
   $('#more').hidden=data.rows.length>=(data.counts[view]||0)||limit>=5000;
   $('#sync').textContent='Обновлено в '+new Date().toLocaleTimeString('ru-RU')+' · автоматически каждые 5 секунд';
  }catch(e){
