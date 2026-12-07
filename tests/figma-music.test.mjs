@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {propPose,windowGlow,isWindowPixel} from '../public/figma-music.mjs';
+const silent={energy:0,bass:0,mid:0,treble:0};
+test('decorations have idle motion; real bass and voice add distinct responses',()=>{for(const name of ['vinyl','bauble','medallion'])assert.notDeepEqual(propPose(name,silent,0),propPose(name,silent,1));const base=propPose('medallion',silent,1),bass=propPose('medallion',{...silent,bass:1},1);assert(bass.scale>base.scale);assert(bass.y<base.y);assert(propPose('vinyl',{...silent,mid:1},1).y<propPose('vinyl',silent,1).y)});
+test('house stays grounded and its light follows audio energy',()=>{const calm=propPose('house',silent,1),music=propPose('house',{...silent,energy:1},1);assert.equal(music.x+music.y+music.angle,0);assert.equal(music.scale,1);assert.equal(music.brightness,calm.brightness);assert.equal(windowGlow(silent),0);assert(windowGlow({...silent,bass:.8,mid:.4,energy:.5,pulse:.9})>.8)});
+
+test('window mask excludes orange walls and white snow',()=>{assert(isWindowPixel(255,235,60,255));assert(!isWindowPixel(255,110,15,255));assert(!isWindowPixel(250,248,245,255));assert(!isWindowPixel(255,235,60,0))});

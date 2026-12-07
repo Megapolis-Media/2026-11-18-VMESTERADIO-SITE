@@ -1,0 +1,178 @@
+{
+  "duration": 60,
+  "lives": 3,
+  "invulnerability": 1.05,
+  "laneSpacing": 3.8,
+  "laneSeconds": 0.26,
+  "jumpSeconds": 0.88,
+  "jumpHeight": 3.1,
+  "stages": [
+    {
+      "at": 0,
+      "speed": 18,
+      "rowSeconds": 2.5
+    },
+    {
+      "at": 20,
+      "speed": 22,
+      "rowSeconds": 2.1
+    },
+    {
+      "at": 40,
+      "speed": 26,
+      "rowSeconds": 1.65
+    }
+  ],
+  "products": [
+    {
+      "type": "fries",
+      "name": "Картофель фри",
+      "points": 10
+    },
+    {
+      "type": "nuggets",
+      "name": "Наггетсы",
+      "points": 20
+    },
+    {
+      "type": "burger",
+      "name": "Бургер",
+      "points": 30
+    },
+    {
+      "type": "cola",
+      "name": "Напиток",
+      "points": 20
+    }
+  ],
+  "effects": {
+    "volume": 0.045,
+    "pickupSeconds": 0.14,
+    "hitSeconds": 0.14,
+    "recordSeconds": 0.34
+  },
+  "text": {
+    "title": "60 секунд до Нового года",
+    "intro": "У тебя 60 секунд на старте. Собирай продукты, объезжай препятствия и лови часы, чтобы ехать дольше.",
+    "entry": "Промчись по зимней трассе, собери любимые продукты и побей свой рекорд.",
+    "play": "Играть",
+    "start": "Начать игру",
+    "again": "Играть ещё",
+    "finish": "Вот это жаркий заезд!",
+    "newRecord": "Новый рекорд!",
+    "retry": "Попробуешь ещё раз?",
+    "score": "Твои очки",
+    "best": "Личный рекорд",
+    "time": "Осталось",
+    "lives": "Жизни",
+    "pickup": [
+      "Вошёл во вкус!",
+      "Отличный улов!",
+      "Вкусненько!"
+    ],
+    "series": [
+      "Вот это темп!",
+      "Пошла жара!",
+      "Не сбавляем скорость!"
+    ],
+    "collision": [
+      "Ууоу!"
+    ],
+    "final": [
+      "Финальный рывок!",
+      "Новый год уже близко!"
+    ],
+    "effects": "Игровые звуки",
+    "effectsOn": "вкл.",
+    "effectsOff": "выкл.",
+    "close": "На сайт",
+    "hudScore": "Очки",
+    "distanceUnit": "м",
+    "prepare": "Приготовься!",
+    "loading": "Готовим трассу…",
+    "hintDesktop": "← → — управление · пробел — прыжок",
+    "hintMobile": "Нажимай или удерживай стрелки · свайп вверх — прыжок",
+    "jump": "Прыжок",
+    "pause": "Пауза",
+    "resume": "Продолжить",
+    "pauseHint": "Продолжим с того же места, когда будешь готов.",
+    "boost": "Снежный турбо",
+    "trick": "Двойное сальто!",
+    "cameraOn": "Камера: спорт",
+    "cameraOff": "Камера: сзади",
+    "superBoost": "Скорость света",
+    "timeBonus": "+{seconds} секунд",
+    "bonusHint": "Часы добавляют {seconds} секунд. Кристаллы ускоряют ватрушку, а на трамплине можно сделать двойное сальто.",
+    "secondsUnit": "с",
+    "timedMode": "Заезд на время",
+    "timedModeHint": "Рекорд за {seconds} секунд",
+    "radioTitle": "Играть и слушать радио",
+    "radioModeHint": "Бесконечная трасса · экраны чата",
+    "radioIntro": "Слушай Вместе радио и катайся без ограничения времени. Собирай продукты, читай приветы на больших экранах и продолжай заезд после столкновений.",
+    "radioHint": "Стрелки и прыжок — для трюков. Радио управляется отдельно, выход на сайт всегда рядом.",
+    "radioHud": "Радиопрогулка",
+    "radioRecovery": "Продолжаем радиопрогулку!",
+    "radioOn": "Включить радио",
+    "radioOff": "Остановить радио",
+    "chatTitle": "Чат эфира",
+    "chatEmpty": "Слушай радио, собирай вкусное и передавай привет в чате на сайте",
+    "chatBoard": "ПРИВЕТЫ НА СКЛОНЕ"
+  },
+  "hazards": [
+    "ice",
+    "pine"
+  ],
+  "reactionEvery": 4,
+  "hitStopSeconds": 0.18,
+  "ramps": {
+    "enabled": true,
+    "positions": [
+      110,
+      450,
+      820,
+      1220,
+      1560
+    ],
+    "length": 8,
+    "width": 2.9,
+    "rise": 1.4,
+    "flightSeconds": 2.35,
+    "jumpHeight": 5.0,
+    "turns": 2
+  },
+  "boost": {
+    "enabled": true,
+    "multiplier": 2.15,
+    "seconds": 3.6,
+    "positions": [
+      55,
+      350,
+      700,
+      1100,
+      1450,
+      1800
+    ]
+  },
+  "courseMeters": 3800,
+  "rewardSpacing": 12,
+  "bank": {
+    "returnForce": 3.8,
+    "overturnAt": 3
+  },
+  "superBoost": {
+    "enabled": true,
+    "multiplier": 3.4,
+    "seconds": 4,
+    "positions": [
+      220,
+      900,
+      1650,
+      2400
+    ]
+  },
+  "timeBonus": {
+    "enabled": true,
+    "seconds": 10,
+    "interval": 200
+  }
+}

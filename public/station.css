@@ -1,0 +1,14 @@
+main>.scene[hidden],a[hidden],button[hidden]{display:none!important}
+#site-period{margin-top:2px;font-size:.75rem}.player.sticky #site-period{display:none}
+.no-sound :is(.intro-sound-control,.intro-audio-hint,#game-sound){display:none!important}.no-sound .greeting-button{pointer-events:none;opacity:.45}
+#radio-button:disabled{opacity:.65;cursor:default}.chat-message{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid #dde7df;overflow-wrap:anywhere}.chat-message span{white-space:pre-wrap}
+.light-scene *,.light-scene *::before,.light-scene *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.light-scene :is(.intro-sound-control,.motion-controls,.prop,#rider,.scroll-cue,.grill-marker,#game-watch){display:none!important}
+.light-scene #hero{background:white url('/assets/film-v33/landscape-hold.jpg') center center/contain no-repeat;min-height:460px;height:min(68vw,85svh);max-height:820px;display:grid;place-content:center;justify-items:center;padding:0}
+.light-scene #hero .hero-copy{position:static;transform:none;width:max-content;max-width:62vw;margin:0;text-align:center}
+.light-scene #hero h1{font-size:clamp(2rem,4.6vw,4.5rem);line-height:1}.light-scene .hero-copy .event-date{font-size:clamp(.88rem,1.5vw,1.35rem);margin:.65em 0}
+.light-scene #player-anchor{position:static;transform:none;height:70px;margin:8px 0}
+.light-scene #rider-landing{background:url('/assets/white-v22/snowman-clean-poster.png') center/contain no-repeat}
+.light-scene .grill-stage{background:white url('/assets/game-v33/grill.webp') center/contain no-repeat;height:clamp(130px,22vw,260px)}
+.light-scene .grill-action{opacity:1}.light-scene .art-slot:empty,.light-scene .art-slot:has(>.prop){display:none}
+@media(max-width:700px){.light-scene #hero{height:min(146vw,82svh);min-height:480px;background-image:url('/assets/film-v33/portrait-hold.jpg')}.light-scene #hero .hero-copy{max-width:72vw}.light-scene #hero h1{font-size:clamp(1.7rem,6.6vw,2.8rem)}.light-scene #player-anchor{height:55px}}

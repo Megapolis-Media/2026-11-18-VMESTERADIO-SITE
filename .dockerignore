@@ -1,3 +1,11 @@
-**
-!public/
-!public/**
+.git
+.env
+.env.*
+data
+node_modules
+tests
+docs
+artifacts
+*.tar.gz
+*.zip
+*.bundle
