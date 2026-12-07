@@ -167,7 +167,8 @@ function watch(fields) {
     const siteSection = document.getElementById(rootId);
     // Most mutations are contained in their existing section, including not-yet-rendered cards.
     let root = siteSection || document.body;
-    if (field.selector.startsWith('#dialog-') || field.selector.startsWith('#info-dialog')) root = document.getElementById('info-dialog');
+    if (field.selector.startsWith('#quiz-dialog')) root = document.getElementById('quiz-dialog');
+    else if (field.selector.startsWith('#dialog-') || field.selector.startsWith('#info-dialog')) root = document.getElementById('info-dialog');
     else if (field.selector === '#toast') root = document.getElementById('toast');
     else if (rootId === 'header') root = document.querySelector('header');
     else if (rootId === 'head') root = document.head;

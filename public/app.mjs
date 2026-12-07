@@ -1,12 +1,16 @@
-import {configuration,station,staticView,staticScene,listen,gameEvent} from './station.mjs';
+import {installFigmaMusicMotion} from './figma-music.mjs?v=92';
+import {installFigmaScene,installFigmaQuiz} from './figma-dec4.mjs?v=92';
+import {installFigmaFilm} from './figma-film.mjs?v=84';
+import {observeRadioActivity} from './radio-activity.mjs?v=43';
+import {configuration,station,staticView,staticScene,listen,gameEvent} from './station.mjs?v=87';
 import {installPaperWhite} from '/paper-white.mjs?v=fix-v30';
 installPaperWhite();
-import {installMusicReactivity} from '/music-reactivity.mjs?v=fix-v32';
+import {installMusicReactivity} from '/music-reactivity.mjs?v=92';
 import{VideoActor,clamp,ease,useFramePlayback}from'/video-scroll.mjs?v=fix-v30';
 
 import {installOrganicMotion} from '/organic-motion.mjs?v=fix-v30';
 import {WinterSound} from '/winter-sound.mjs?v=fix-v30';
-import {installCinematicIntro} from '/cinematic-intro.mjs?v=desktop35';
+import {installCinematicIntro} from '/cinematic-intro.mjs?v=84';
 import {sceneGeometry,worldRect} from '/film-transport.mjs?v=fix-v30';
 let cinematic,music;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -23,20 +27,16 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 const playIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L19 12L8 19Z"/></svg>';
 const pauseIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5H11V19H7ZM14 5H18V19H14Z"/></svg>';
 $('.menu-toggle').onclick=()=>{const on=$('.header').classList.toggle('menu-open');$('.menu-toggle').setAttribute('aria-expanded',String(on))};$$('.header nav a').forEach(a=>a.onclick=()=>{$('.header').classList.remove('menu-open');$('.menu-toggle').setAttribute('aria-expanded','false')});
-$('.dialog-close').onclick=()=>$('#info-dialog').close();$('#info-dialog').onclick=e=>{if(e.target===$('#info-dialog'))$('#info-dialog').close()};
-$('#legal-copy').textContent=C.legal.text;
-$('#rules-open').onclick=()=>{const list=el('ol');C.prize.rules.forEach(t=>list.append(el('li','',t)));dialog('Правила участия в розыгрыше',list)};
-$$('[data-consent]').forEach(b=>b.onclick=()=>dialog(b.dataset.consent==='policy'?'Политика обработки персональных данных':'Согласие на обработку персональных данных',el('p','','Документ будет опубликован перед началом приёма заявок.')));
-const prizeOpen=Date.now()>=new Date(C.prize.openAt)&&Date.now()<new Date(C.prize.closeAt);
-$('#prize-submit').disabled=!prizeOpen;
-$('#prize-status').textContent=Date.now()<new Date(C.prize.openAt)?'Приём заявок начнётся 4 декабря.':Date.now()>=new Date(C.prize.closeAt)?'Приём заявок завершён.':'Приём заявок пока не подключён.';
-$('#prize-form').onsubmit=e=>{e.preventDefault();$('#prize-status').textContent='Заявка не отправлена: приём заявок пока не подключён.'};
-C.guests.times.forEach(t=>{const d=el('div','guest');d.append(el('div','guest-time',t),el('b','','Гость эфира'),el('span','','Программу объявим скоро'));$('#guest-grid').append(d)});
+$('.dialog-close').onclick=()=>$('#info-dialog').close();$('#info-dialog').onclick=e=>{if(e.target===$('#info-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
+$('#prize-submit').disabled=true;
+$('#prize-status').textContent='Приём заявок пока закрыт.';
+$('#prize-form').onsubmit=e=>{e.preventDefault();$('#prize-status').textContent='Приём заявок пока закрыт.'};
 $('#chat-form').onsubmit=e=>{e.preventDefault();$('#chat-status').textContent='Сообщение не отправлено: чат ещё не открыт. Текст сохранён в поле.'};
 $('#request-form').onsubmit=e=>{e.preventDefault();$('#request-status').textContent='Музыкальное пожелание не отправлено: стол заказов ещё не открыт.'};
 // Audio owns one radio element and one greeting element for the whole document.
-const demoRadio=$('#radio-audio'),liveRadio=document.createElement('audio'),greeting=$('#greeting-audio');liveRadio.preload='none';let radio=demoRadio;let resumeRadio=false,currentGreeting=-1,radioRequested=false;
+const demoRadio=$('#radio-audio'),liveRadio=document.createElement('audio'),greeting=$('#greeting-audio');liveRadio.preload='none';liveRadio.id='radio-live';liveRadio.setAttribute('playsinline','');document.body.append(liveRadio);let radio=demoRadio;let resumeRadio=false,currentGreeting=-1,radioRequested=false;
 listen(demoRadio,'demo');listen(liveRadio,'stream');
+for(const medium of [demoRadio,liveRadio])observeRadioActivity(medium,active=>{if(medium===radio){$('#radio-button').dataset.audible=String(active);audioUI()}});
 const winterSound=new WinterSound({busy:()=>!radio.paused||!greeting.paused});
 for(const audio of [demoRadio,liveRadio,greeting])audio.addEventListener('play',()=>{winterSound.stopAll();cinematic?.silence()});
 let sourceKey='';
@@ -44,39 +44,57 @@ function selectSource(config){
  const mode=config.source,available=config.settings.sound&&mode!=='off';
  const key=[mode,mode==='stream'?config.settings.stream:'',available].join('|');
  if(key===sourceKey)return;sourceKey=key;
- const playing=!radio.paused;radio.pause();
+ const playing=!radio.paused;radio.pause();$('#radio-button').dataset.audible='false';
  if(!available){radioRequested=false;resumeRadio=false}
  radio=mode==='stream'?liveRadio:demoRadio;
- if(mode==='stream'&&liveRadio.getAttribute('src')!==config.settings.stream)liveRadio.src=config.settings.stream;
+ if(mode==='demo'&&!demoRadio.hasAttribute('src'))demoRadio.src='/assets/radio-demo.mp3';
+ if(mode==='stream'&&(liveRadio.dataset.stream!==config.settings.stream||liveRadio.getAttribute('src')!=='/api/radio-stream')){liveRadio.dataset.stream=config.settings.stream;liveRadio.src='/api/radio-stream';}
  if(mode!=='stream'&&liveRadio.hasAttribute('src')){liveRadio.removeAttribute('src');liveRadio.load()}
  C.event.streamUrl=mode==='stream'?config.settings.stream:null;
  $('#radio-button').disabled=!available;
- $('#radio-status').textContent=!config.settings.sound?'Звук отключён':mode==='off'?'Радио выключено':mode==='demo'?'В эфирном плеере · демотрек':'Вместе радио · прямой эфир';
+ $('#radio-status').textContent=!config.settings.sound?'Звук отключён':mode==='off'?'Радио ещё не запущено':mode==='demo'?'В эфирном плеере · демотрек':'';
  if(!config.settings.sound){greeting.pause();winterSound.disable();cinematic?.silence();document.querySelectorAll('video').forEach(v=>v.muted=true)}
  if(playing&&available)playRadio();if(window.__siteQA)window.__siteQA.radio=radio;audioUI()
 }
-function audioUI(){const playing=!radio.paused;$('#radio-button').setAttribute('aria-pressed',String(playing));$('#radio-button').setAttribute('aria-label',playing?'Приостановить радио':C.event.streamUrl?'Слушать радио':'Слушать демозапись');$('#play-icon').setAttribute('d',playing?'M7 5H11V19H7ZM14 5H18V19H14Z':'M8 5L19 12L8 19Z');$('#player-label').textContent=$('#player').classList.contains('sticky')?'ВМЕСТЕ РАДИО':playing?'МЫ НА ВОЛНЕ':'СЛУШАТЬ ЗДЕСЬ';$$('.greeting-button').forEach((b,i)=>{const on=i===currentGreeting&&!greeting.paused;b.innerHTML=on?pauseIcon:playIcon;b.setAttribute('aria-label',(on?'Приостановить':'Слушать')+' поздравление '+C.leaders.items[i].name);b.setAttribute('aria-pressed',String(on))})}
-async function playRadio(){if($('#radio-button').disabled)return;if(radio===demoRadio)music?.unlock();try{await radio.play()}catch{toast('Нажми кнопку радио, чтобы продолжить прослушивание.')}audioUI()}
-$('#radio-button').onclick=async()=>{if(!radio.paused){radioRequested=false;resumeRadio=false;radio.pause()}else{radioRequested=true;resumeRadio=false;greeting.pause();currentGreeting=-1;await playRadio()}audioUI()};
+function audioUI(){const playing=!radio.paused;$('#radio-button').setAttribute('aria-pressed',String(playing));$('#radio-button').setAttribute('aria-label',$('#radio-button').disabled?'Радио ещё не запущено':playing?'Остановить радио':C.event.streamUrl?'Слушать радио':'Слушать демозапись');$('#play-icon').setAttribute('d',playing?'M6 6H18V18H6Z':'M8 5L19 12L8 19Z');$('#player-label').textContent=playing?($('#radio-button').dataset.audible==='true'?'МЫ НА ВОЛНЕ · СТОП':'ПОДКЛЮЧАЕМСЯ…'):$('#player').classList.contains('sticky')?'СЛУШАТЬ «ВМЕСТЕ РАДИО»':'СЛУШАТЬ ЗДЕСЬ';$$('.greeting-button').forEach((b,i)=>{const on=i===currentGreeting&&!greeting.paused;b.innerHTML=on?pauseIcon:playIcon;b.setAttribute('aria-label',(on?'Приостановить':'Слушать')+' поздравление '+(C.greetings[i]?.name||''));b.setAttribute('aria-pressed',String(on))})}
+async function playRadio(){if($('#radio-button').disabled)return;music?.unlock();try{if(radio===liveRadio&&radio.paused)radio.load();await radio.play()}catch{toast('Нажми кнопку радио, чтобы продолжить прослушивание.')}audioUI()}
+$('#radio-button').onclick=async()=>{radioChoice(radio.paused);if(!radio.paused){radioRequested=false;resumeRadio=false;radio.pause()}else{radioRequested=true;resumeRadio=false;greeting.pause();currentGreeting=-1;await playRadio()}audioUI()};
 async function finishGreeting(){const shouldResume=resumeRadio&&radioRequested;resumeRadio=false;currentGreeting=-1;if(shouldResume)await playRadio();audioUI()}
-C.leaders.items.forEach((p,i)=>{const card=el('article','leader'),photo=el('div','portrait'),img=el('img');img.src='/assets/content/'+p.photo;img.alt=p.name;img.loading='lazy';photo.append(img);const controls=el('div'),b=el('button','audio-play greeting-button');b.innerHTML=playIcon;b.setAttribute('aria-label','Слушать поздравление '+p.name);b.setAttribute('aria-pressed','false');b.onclick=async()=>{if(!window.vmesteSettings.sound)return;if(currentGreeting===i&&!greeting.paused){greeting.pause();await finishGreeting();return}if(currentGreeting!==i){if(currentGreeting<0)resumeRadio=!radio.paused;radio.pause();greeting.pause();greeting.src='/assets/content/'+p.audio;currentGreeting=i}try{await greeting.play()}catch{toast('Не удалось начать поздравление. Нажми ещё раз.')}audioUI()};controls.append(b,el('span','duration','0:'+Math.round(p.duration).toString().padStart(2,'0')));card.append(photo,el('h3','',p.name),el('p','',p.role),controls);$('#leaders-grid').append(card)});
+function renderMaterials(settings){
+ const editor=settings.editor;if(!editor)return;
+ for(const link of $$('[data-consent]')){const url=editor.documents[link.dataset.consent];if(url)link.href=url;else link.removeAttribute('href')}
+ $('#legal-copy').textContent=editor.footerText;$('#legal-copy').hidden=!editor.footerVisible;
+ $('#guest-grid').replaceChildren();for(const p of editor.guests){const d=el('article','guest');d.append(el('div','guest-time',p.time),el('b','',p.name),el('p','guest-role',p.role),el('p','guest-topic',p.topic));if(p.photo){const img=el('img','guest-photo');img.src=p.photo;img.alt=p.name;img.loading='eager';img.width=300;img.height=300;d.append(img)}else d.append(el('span','guest-photo'));$('#guest-grid').append(d)}
+ C.greetings=editor.leaders;$('#leaders-grid').replaceChildren();
+ C.greetings.forEach((p,i)=>{const card=el('article','leader'),photo=el('div','portrait');if(p.photo){const img=el('img');img.src=p.photo;img.alt=p.name;img.loading='lazy';photo.append(img)}
+ {const deco=el('img','headphones-art');deco.src='/assets/figma-dec3/eb424.webp';deco.alt='';deco.loading='lazy';photo.append(deco)}
+ const controls=el('div','greeting-controls'),b=el('button','audio-play greeting-button');b.innerHTML=playIcon;b.disabled=!p.audio;b.setAttribute('aria-label','Слушать поздравление '+p.name);b.setAttribute('aria-pressed','false');
+ b.onclick=async()=>{if(!window.vmesteSettings.sound||!p.audio)return;if(currentGreeting===i&&!greeting.paused){greeting.pause();await finishGreeting();return}if(currentGreeting!==i){if(currentGreeting<0)resumeRadio=!radio.paused;radio.pause();greeting.pause();greeting.src=p.audio;currentGreeting=i}try{await greeting.play()}catch{toast('Не удалось начать поздравление. Нажми ещё раз.')}audioUI()};
+ const duration=el('span','duration',!p.audio?'Запись готовится':p.duration?Math.floor(p.duration/60)+':'+Math.floor(p.duration%60).toString().padStart(2,'0'):'');controls.append(b,duration);card.append(photo,el('h3','',p.name),el('p','',p.role),controls);$('#leaders-grid').append(card)});
+}
+renderMaterials(initial.settings);
 greeting.addEventListener('ended',finishGreeting);greeting.addEventListener('error',()=>{toast('Запись временно недоступна.');finishGreeting()});for(const medium of [demoRadio,liveRadio]){['play','pause','ended'].forEach(e=>medium.addEventListener(e,audioUI));medium.addEventListener('error',()=>{if(medium===radio&&medium.getAttribute('src'))toast(medium===liveRadio?'Прямой поток пока недоступен. Попробуйте позже.':'Аудио временно недоступно. Попробуй ещё раз.')})}
-C.stars.items.forEach(p=>{const card=el('article','star-person');card.append(el('h3','',p.name),el('p','','Поздравление скоро появится'));$('#stars-grid').append(card)});
-// Deterministic quiz: one point per answer, last selected tied type wins.
-let answers=[];
-function quizIntro(){const box=$('#quiz-box');box.replaceChildren(el('p','',C.quiz.description));const b=el('button','button','НАЧАТЬ ТЕСТ');b.onclick=()=>{answers=[];gameEvent('quiz');quizQuestion()};box.append(b)}
-function quizQuestion(){const index=answers.length,box=$('#quiz-box');box.replaceChildren();if(index===C.quiz.questions.length){gameEvent('quiz',true);const scores=[0,0,0];answers.forEach(t=>scores[t]++);const max=Math.max(...scores),winner=[...answers].reverse().find(t=>scores[t]===max),result=C.quiz.results[winner];const wrap=el('div','quiz-result');wrap.append(el('p','eyebrow','ТВОЙ НОВОГОДНИЙ СУПЕРНАВЫК'),el('h3','',result.title),el('p','',result.text));const b=el('button','button','ПРОЙТИ ЕЩЁ РАЗ');b.onclick=()=>{answers=[];gameEvent('quiz');quizQuestion()};wrap.append(b);box.append(wrap);return}const progress=el('div','quiz-progress');for(let i=0;i<5;i++)progress.append(el('i',i<=index?'done':''));progress.setAttribute('aria-label',`Вопрос ${index+1} из 5`);box.append(progress,el('p','eyebrow',`${index+1} / 5`),el('h3','quiz-question',C.quiz.questions[index].question));C.quiz.questions[index].answers.forEach((a,i)=>{const b=el('button','quiz-answer',a.text);b.onclick=()=>{answers.push(C.quiz.implementationMap[index][i]);quizQuestion()};box.append(b)})}
-quizIntro();
+installFigmaQuiz({content:C.quiz,gameEvent});
 // A real WebGL game; approved decorative scenes remain Seedance.
-import {installGrillGame} from './grill-game.mjs?v=game33';
+import {saveRadio,takeRadio,seekDemo,radioChoice} from './game/handoff.js';
 selectSource(initial);
 station(initial,(next,prev)=>{
  selectSource(next);
+ if(JSON.stringify(next.settings.editor)!==JSON.stringify(prev.settings.editor)){greeting.pause();finishGreeting();renderMaterials(next.settings)}
  if(staticView(next)!==staticView(prev)){location.reload();return}
  if(next.settings.skipIntro&&!prev.settings.skipIntro&&cinematic?.active)cinematic.finish();
 });
-installGrillGame();
-if(simple){
+function returnFromPark(){
+ const handoff=takeRadio('landing');if(!handoff)return;
+ radio.volume=handoff.volume??1;if(handoff.source==='demo'&&window.vmesteStage.source==='demo')seekDemo(radio,handoff.time);
+ radioRequested=handoff.playing;if(radioRequested&&!$('#radio-button').disabled)playRadio();else radio.pause();
+}
+returnFromPark();addEventListener('pageshow',e=>{if(e.persisted)returnFromPark()});
+for(const link of document.querySelectorAll('a[href="/game/"]'))link.addEventListener('click',e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;saveRadio('game',window.vmesteStage.source,radio);});
+if(document.body.classList.contains('figma-site')){
+ const hasPrize=!$('#prize').hidden;installFigmaScene({refresh:audioUI,reduced:false,cinematic:hasPrize});window.__siteQA={mode:'figma',radio,greeting};if(hasPrize){cinematic=installFigmaFilm({skip:skipEntrance||captureHero,isAudioPlaying:()=>!radio.paused||!greeting.paused});window.__siteQA.cinematic=cinematic;}const motion=installFigmaMusicMotion();music=installMusicReactivity({getRadio:()=>radio,isPaused:()=>document.body.classList.contains('motion-paused')||document.hidden,cinematic:()=>cinematic,onFrame:motion});window.__vmesteAppReady?.();
+}else if(simple){
  staticScene($('#player'),audioUI);window.__siteQA={mode:'static',radio,greeting};window.__vmesteAppReady?.();
 }else{
 // Every decorative object is a Seedance video, no geometry or WebGL renderer.
@@ -104,7 +122,7 @@ function measure(){
  for(const [name,[x,y,w]] of Object.entries(base.props)){const e=$('.hero-'+name);Object.assign(e.style,{left:ox+x*scale+'px',top:oy+y*scale+'px',width:w*scale+'px',right:'auto',bottom:'auto',maxWidth:'none'});}
  hero.style.setProperty('--scene-scale',scale);hero.style.setProperty('--title-size',(mobile?54:100)*scale+'px');hero.style.setProperty('--copy-top',(oy+(mobile?120:62)*scale)+'px');
  geometry={...world,toX:anchor.left,toY:anchor.top+scrollY,startX:ox+base.rider[0]*scale,startY:world.heroTop+oy+base.rider[1]*scale,startSize:base.rider[2]*scale};
-}
+} 
 const layoutObserver=new ResizeObserver(measure);layoutObserver.observe(document.body);layoutObserver.observe($('.hero-copy'));addEventListener('resize',measure);document.fonts.ready.then(measure);measure();
 function pose(y){
  const g=geometry,p=clamp(y/Math.max(1,g.prizeTop-70));
@@ -147,3 +165,5 @@ $('#entrance-replay').onclick=()=>{scrollTo({top:0,behavior:'instant'});pausedMo
 $('#motion-toggle').addEventListener('click',()=>{if(pausedMotion){organic.finish();cinematic.finish();winterSound.stopAll()}});
 
 }
+
+if(!reduced){const reveal=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.remove('reveal-pending');reveal.unobserve(e.target)}},{threshold:.08});for(const e of document.querySelectorAll('.leader,.guest,#requests>.content')){e.classList.add('reveal-ready','reveal-pending');reveal.observe(e)}}

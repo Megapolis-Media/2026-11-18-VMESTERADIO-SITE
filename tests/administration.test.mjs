@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker,{defaults,phase} from '../server/api.mjs';
-import {openDatabase} from '../server/database.mjs';
+import {openDatabase as localDB} from '../server/database.mjs';
 
 function fixture(){
- const email='owner@example.test',env={RADIO_ADMIN_EMAIL:email,DB:openDatabase()};
+ const email='owner@example.test',env={RADIO_ADMIN_EMAIL:email,DB:localDB()};
  const call=async(path,{method='GET',body,user=email,origin='https://radio.test'}={})=>{
  const request=new Request('https://radio.test'+path,{method,headers:{origin,'Content-Type':'application/json',...(user?{'oai-authenticated-user-email':user}:{})},body:body===undefined?undefined:JSON.stringify(body)});
  const r=await worker.fetch(request,env);return {status:r.status,value:await r.json()}};
@@ -18,7 +18,7 @@ test('automatic period boundaries are inclusive at start and exclusive at end',(
 });
 test('source and visibility persisted, simultaneous edits rejected, anonymous read is safe',async()=>{
  const {call}=fixture(),first=(await call('/api/config',{user:null})).value;
- assert.equal(first.source,'demo');assert.match(first.settings.stream,/vkusnoitochkam24m128\.mp3$/);
+ assert.equal(first.source,'stream');assert.match(first.settings.stream,/vkusnoitochkam24m128\.mp3$/);
  const settings=first.settings;settings.mode='live';settings.profiles.live.source='stream';settings.profiles.live.visible=['game'];settings.copy={'game.label':''};
  const req={method:'PUT',body:{revision:0,settings}};
  assert.equal((await call('/api/admin/config',{...req,user:null})).status,403);
@@ -29,6 +29,8 @@ test('source and visibility persisted, simultaneous edits rejected, anonymous re
 });
 test('pending message is private, moderation rights are limited and revocable',async()=>{
  const {call}=fixture(),user='staff@example.test',chat={id:crypto.randomUUID(),browser:crypto.randomUUID(),author:'Редактор',body:'Добрый вечер'};
+ const closed=(await call('/api/config')).value;closed.settings.chatOpen=false;await call('/api/admin/config',{method:'PUT',body:closed});assert.equal((await call('/api/chat',{method:'POST',user:null,body:chat})).status,403);
+ const cfg=(await call('/api/config')).value;cfg.settings.chatOpen=true;await call('/api/admin/config',{method:'PUT',body:cfg});
  assert.equal((await call('/api/chat',{method:'POST',user:null,body:chat})).value.status,'pending');assert.deepEqual((await call('/api/chat')).value,[]);
  assert.equal((await call('/api/admin/chat',{user})).status,403);assert.equal((await call('/api/admin/moderators',{method:'PUT',body:{email:user}})).status,200);
  const q=(await call('/api/admin/chat',{user})).value;assert.equal(q.items.length,1);assert.equal((await call('/api/admin/report',{user})).status,403);
@@ -55,4 +57,13 @@ test('content editing merges unrelated changes and protects simultaneous edits t
  assert.deepEqual(mergeCopy({a:'В эфире'},{a:''},{a:'В эфире',b:'Чат'}),{a:'',b:'Чат'});
  assert.deepEqual(mergeCopy({a:'Текст'},{},{a:'Текст',b:'Чат'}),{b:'Чат'});
  assert.throws(()=>mergeCopy({a:'Текст'},{a:''},{a:'Новый текст'}));
+});
+
+test('arcade settings persist, reject invalid balance and retain old settings compatibility',async()=>{
+ const {call}=fixture();const s=structuredClone(defaults);s.arcade.hotSeconds=9;s.copy['game.minute.title']='Новая минута';
+ let r=await call('/api/admin/config',{method:'PUT',body:{revision:0,settings:s}});assert.equal(r.status,200);
+ r=await call('/api/config',{user:null});assert.equal(r.value.settings.arcade.hotSeconds,9);assert.equal(r.value.settings.copy['game.minute.title'],'Новая минута');
+ s.arcade.speed1=999;assert.equal((await call('/api/admin/config',{method:'PUT',body:{revision:1,settings:s}})).status,400);
+ delete s.arcade;assert.equal((await call('/api/admin/config',{method:'PUT',body:{revision:1,settings:s}})).status,200);
+ assert.equal((await call('/api/config')).value.settings.arcade.hotSeconds,7)
 });

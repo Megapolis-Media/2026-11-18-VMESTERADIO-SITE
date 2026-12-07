@@ -3,13 +3,15 @@ import {createReadStream} from 'node:fs';
 import {mkdir,stat} from 'node:fs/promises';
 import {resolve,extname,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {Readable} from 'node:stream';
+import {localBucket} from './media-bucket.mjs';
 import {pipeline} from 'node:stream/promises';
 import {openDatabase} from './database.mjs';
 import {authenticate} from './auth.mjs';
 import api from './api.mjs';
 
 const root=fileURLToPath(new URL('../public/',import.meta.url)).replace(/\/$/,'');
-const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4','.woff2':'font/woff2'};
+const types={'.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.pdf':'application/pdf','.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4','.woff2':'font/woff2'};
 export async function createApplication(options={}){
  const origin=new URL(options.origin||process.env.PUBLIC_ORIGIN||'https://vmesteradio.ru').origin;
  const admin=options.admin||process.env.RADIO_ADMIN_EMAIL;
@@ -17,6 +19,7 @@ export async function createApplication(options={}){
  const filename=options.database||process.env.DATABASE_PATH||'./data/radio.sqlite';
  const accounts=options.accounts||process.env.ACCOUNTS_FILE||'./data/accounts.json';
  await mkdir(dirname(resolve(filename)),{recursive:true});
+ const bucket=localBucket(resolve(dirname(filename),'media'));
  const db=openDatabase(filename),attempts=new Map(),authCache=new Map();
  const server=createServer(async(req,res)=>{
  try{
@@ -26,8 +29,8 @@ export async function createApplication(options={}){
   const adminPath=url.pathname.startsWith('/admin')||url.pathname.startsWith('/api/admin/');
   // Identity belongs to this server. Client-supplied identity headers are discarded.
   const headers=new Headers();
-  for(const key of ['content-type','content-length','origin'])if(req.headers[key])headers.set(key,req.headers[key]);
-  if(adminPath){
+  for(const key of ['content-type','content-length','origin','range','x-chat-browser'])if(req.headers[key])headers.set(key,req.headers[key]);
+  if(adminPath||(url.pathname.startsWith('/chatmedia/')&&req.headers.authorization)){
    res.setHeader('Cache-Control','no-store');
    const address=req.socket.remoteAddress,now=Date.now(),record=attempts.get(address);
    if(record&&record.until>now&&record.failures>=20){res.writeHead(429,{'Retry-After':'600'});res.end('Too many login attempts. Try again later.');return}
@@ -48,12 +51,14 @@ export async function createApplication(options={}){
    }
   }
   if(url.pathname==='/healthz'){await db.prepare('SELECT count(*) n FROM radio_settings').first();res.setHeader('Content-Type','application/json');res.end('{"ok":true}');return}
-  if(url.pathname.startsWith('/api/')){
+  if(['/api/','/media/','/chatmedia/'].some(prefix=>url.pathname.startsWith(prefix))){
+   const maxBytes=url.pathname==='/api/admin/media'?20*1024*1024:url.pathname==='/api/chat/image'?4*1024*1024:400000;
    let size=0;const body=[];
-   for await(const chunk of req){size+=chunk.length;if(size>400000){res.writeHead(413);res.end();return}body.push(chunk)}
-   const request=new Request(url,{method:req.method,headers,body:body.length?Buffer.concat(body):undefined});
-   const reply=await api.fetch(request,{DB:db,RADIO_ADMIN_EMAIL:admin});
-   res.writeHead(reply.status,Object.fromEntries(reply.headers));res.end(Buffer.from(await reply.arrayBuffer()));return
+   for await(const chunk of req){size+=chunk.length;if(size>maxBytes){res.writeHead(413);res.end();return}body.push(chunk)}
+   const abort=new AbortController();res.once('close',()=>abort.abort());
+   const request=new Request(url,{method:req.method,headers,signal:abort.signal,body:body.length?Buffer.concat(body):undefined});
+   const reply=await api.fetch(request,{DB:db,BUCKET:bucket,RADIO_ADMIN_EMAIL:admin});
+   res.writeHead(reply.status,Object.fromEntries(reply.headers));if(reply.body)await pipeline(Readable.fromWeb(reply.body),res);else res.end();return
   }
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});res.end();return}
   const pathname=decodeURIComponent(url.pathname);

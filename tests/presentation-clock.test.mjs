@@ -1,8 +1,10 @@
+// Native image loading is asynchronous; movie-state fixtures keep artwork pending.
+globalThis.Image=class {complete=false;naturalWidth=0};
 import{test}from'node:test';import assert from'node:assert/strict';
-const modulePath='../public/cinematic-intro.mjs';
+const modulePath=process.env.VMESTE_V77_BEFORE?'../production/revision-77/baseline/cinematic-intro.mjs':process.env.VMESTE_V27_BEFORE?'../production/revision-27/before/cinematic-intro.mjs':process.env.VMESTE_V24_BEFORE?'../production/revision-24/before/cinematic-intro.mjs':process.env.VMESTE_BEFORE?'../production/revision-23/before/cinematic-intro.mjs':'../public/cinematic-intro.mjs';
 const{installCinematicIntro}=await import(modulePath);
 class Element extends EventTarget{
- constructor(){super();this.style={};this.dataset={};this.children=[];this.readyState=4;this.paused=true;this._time=0;this.autoDecode=true;this.classList=new Set;this.classList.remove=(...items)=>items.forEach(x=>this.classList.delete(x));}
+ constructor(){super();this.style={setProperty(k,v){this[k]=v}};this.dataset={};this.children=[];this.readyState=4;this.paused=true;this._time=0;this.autoDecode=true;this.classList=new Set;this.classList.remove=(...items)=>items.forEach(x=>this.classList.delete(x));}
  setAttribute(k,v){this[k]=v}append(x){this.children.push(x)}querySelector(){return this.copy}
  load(){queueMicrotask(()=>this.dispatchEvent(new Event('loadeddata')))}
  get currentTime(){return this._time}set currentTime(t){this._time=t;this.seeking=true;if(this.autoDecode)queueMicrotask(()=>this.decoded())}
@@ -19,10 +21,10 @@ async function fixture(){
  const c=installCinematicIntro({hero,player,sound:{enabled:false,onChange(){},enable(){},disable(){},stopAll(){}},getGeometry:()=>({mobile:true,width:375,heroHeight:690,heroTop:82,prizeTop:772,viewportHeight:812,landing:{left:210,top:872,width:135,height:148}})});
  await settle();const layer=body.children[0],movie=layer.children[0];movie.currentTime=5;await settle();movie.present(5);c.update();await settle();return{c,movie,layer};
 }
-test('pending video seek cannot move or resize the previously displayed pose',async()=>{
+test('pending video seek preserves pose scale while document scroll moves it',async()=>{
  const{c,movie,layer}=await fixture();const before={...layer.style};movie.autoDecode=false;
- globalThis.scrollY=386;c.update();assert.deepEqual(layer.style,before,'camera moved before the requested video frame was available');
- const target=movie.currentTime;movie.decoded();c.update();assert.deepEqual(layer.style,before,'seeked alone must not outrun the compositor');
+ globalThis.scrollY=386;c.update();assert.deepEqual({...layer.style,top:before.top},before,'pose changed before decoding');assert.equal(parseFloat(layer.style.top),parseFloat(before.top)-386);
+ const target=movie.currentTime;movie.decoded();c.update();assert.notEqual(layer.style.width,before.width,'completed native seek must present without waiting for compositor');
  movie.present(target);c.update();assert.notEqual(layer.style.width,before.width);
 });
 test('an older decoded frame during a fast swipe is paired with its own camera pose',async()=>{
@@ -31,11 +33,11 @@ test('an older decoded frame during a fast swipe is paired with its own camera p
  movie.present(first);assert.ok(Math.abs(c.state.displayedProgress-150/772)<.001);
  movie.present(second);assert.ok(Math.abs(c.state.displayedProgress-500/772)<.001);
 });
-test('a pending seek in the middle of the ride cannot move the old frame vertically',async()=>{
+test('a pending mid-ride seek retains document position, not viewport position',async()=>{
  const{c,movie,layer}=await fixture();movie.autoDecode=false;globalThis.scrollY=250;c.update();
  const first=movie.currentTime;movie.decoded();movie.present(first);c.update();
  const before={...layer.style};globalThis.scrollY=500;c.update();
- assert.deepEqual(layer.style,before,'document scroll moved the old mid-ride pose before decoding');
+ assert.deepEqual({...layer.style,top:before.top},before);assert.equal(parseFloat(layer.style.top),parseFloat(before.top)-250);
  const second=movie.currentTime;movie.decoded();movie.present(second);c.update();
  assert.notEqual(layer.style.top,before.top);
 });
@@ -93,4 +95,49 @@ test('crossing the stop before animation tick anchors the current presented pose
  globalThis.scrollY=360;c.update();const mid=movie.currentTime;movie.decoded();movie.present(mid);
  globalThis.scrollY=950;movie.present(mid);
  assert.equal(layer.style.position,'absolute');
+});
+
+test('loss of compositor callbacks after the intro recovers a completed native seek',async t=>{
+ const nativePerformance=globalThis.performance;let clock=0;
+ globalThis.performance={now:()=>clock};t.after(()=>{globalThis.performance=nativePerformance});
+ const{c,movie,layer}=await fixture();movie.autoDecode=false;
+ globalThis.scrollY=386;c.update();movie.decoded();clock=250;c.update();
+ assert.equal(c.state.displayedProgress,.5);assert.equal(layer.style.visibility,'visible');
+ globalThis.scrollY=772;c.update();movie.decoded();c.update();assert.equal(c.state.displayedProgress,1);
+ globalThis.scrollY=386;c.update();movie.decoded();c.update();assert.equal(c.state.displayedProgress,.5);
+});
+
+test('fast reverse waits for decoded hero pose before idle ownership',async()=>{
+ const{c,movie}=await fixture();movie.autoDecode=false;
+ globalThis.scrollY=772;c.update();movie.decoded();movie.present(13);c.update();
+ globalThis.scrollY=0;c.update();assert.equal(c.state.phase,'scroll');assert.equal(c.state.displayedProgress,1);
+ movie.decoded();movie.present(9);c.update();assert.equal(c.state.phase,'idle');assert.equal(c.state.displayedProgress,0);
+});
+
+
+test('an old opening callback during reverse seeking cannot erase the snowman',async()=>{
+ const{c,movie}=await fixture();movie.autoDecode=false;
+ globalThis.scrollY=772;c.update();movie.decoded();movie.present(13);c.update();
+ globalThis.scrollY=0;c.update();assert.equal(movie.seeking,true);
+ movie.present(0.5);assert.equal(c.state.displayedTime,13,'keep the last valid rider, never promote the opening vortex');
+ movie.decoded();movie.present(9);c.update();assert.equal(c.state.phase,'idle');
+ // Late descent/opening callbacks cannot overwrite a confirmed native idle.
+ movie.decoded();movie.present(5);movie.present(.25);assert.equal(c.state.displayedTime,5);
+ movie.present(13);assert.equal(c.state.displayedTime,5);
+});
+test('unexpected native restart in idle seeks back to its living range',async()=>{
+ const{c,movie}=await fixture();movie.autoDecode=false;movie.currentTime=0;movie.decoded();movie.present(0);
+ c.update();assert.equal(movie.currentTime,5);assert.equal(c.state.displayedTime,5);
+});
+
+test('fast desktop-sized scroll never display-hides the decoder while the destination is pending',async()=>{
+ const{c,movie,layer}=await fixture();movie.autoDecode=false;
+ globalThis.scrollY=950;c.update();
+ assert.equal(layer.hidden,false,'an offscreen old pose must not disable its decoder');
+ movie.decoded();c.update();
+ assert.equal(c.state.displayedProgress,1);
+ assert.equal(layer.hidden,false);
+ assert.equal(layer.style.position,'absolute');
+ globalThis.scrollY=0;c.update();movie.decoded();c.update();
+ assert.equal(c.state.displayedProgress,0);
 });

@@ -14,6 +14,12 @@ test "$(git --git-dir="$repo" rev-parse FETCH_HEAD)" = "$revision"
 mkdir -p "$release"
 git --git-dir="$repo" archive "$revision" | tar -x -C "$release"
 cd "$release"
+# The approved editorial files are provisioned on the host outside public Git.
+content="$state/editorial/93"
+(cd "$content" && sha256sum --strict -c "$release/deploy/server-content.sha256")
+while read -r digest file; do
+  install -D -m 0644 "$content/$file" "$release/public/$file"
+done < "$release/deploy/server-content.sha256"
 export VMESTERADIO_REVISION="$revision"
 compose() { docker compose --project-name vmesteradio --env-file "$state/app.env" "$@"; }
 previous="$(cat "$state/app-current" 2>/dev/null || true)"

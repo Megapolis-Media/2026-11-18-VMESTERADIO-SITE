@@ -1,13 +1,20 @@
+function portalTables(r){const mode=x=>x==='radio'?'Радиопрогулка':'Заезд на время',blocks={hero:'Главный экран',prize:'Розыгрыш',guests:'Программа',chat:'Чат',leaders:'Руководители',requests:'Заказ песни',stars:'Звёзды',quiz:'Тест',game:'Игра',footer:'Подвал'};return [
+{name:'Заявки',title:'Заявки и музыкальные пожелания',headers:['Форма','Получено','Обработано'],rows:(r.submissions||[]).map(x=>[x.kind==='prize'?'Розыгрыш':'Заказ песни',x.count,x.done])},
+{name:'Блоки',title:'Вовлечённость по блокам',headers:['Блок','Посетители','Просмотры','Действия','Время, с'],rows:(r.blocks||[]).map(b=>[blocks[b.block]||b.block,b.visitors,b.views,b.clicks,b.seconds])},
+{name:'Снежный спуск',title:'Снежный спуск · два режима',headers:['Режим','Игроки','Заезды','Завершено','Время, с','Рекорд'],rows:(r.runs||[]).map(g=>[mode(g.mode),g.players,g.runs,g.finished,g.seconds,g.bestScore])},
+{name:'Рейтинг',title:'Рейтинг игроков',headers:['Игрок','Режим','Заезды','Время, с','Рекорд','Дистанция, м'],rows:(r.ranking||[]).map(g=>['Игрок '+g.player,mode(g.mode),g.runs,g.seconds,g.bestScore,g.distance])},
+{name:'Чат',title:'Чат и работа редакции',headers:['Статус','Сообщения','Редакция','С картинками'],rows:(r.chat||[]).map(c=>[{pending:'На проверке',published:'Опубликованы',rejected:'Скрыты'}[c.status],c.messages,c.official,c.images])}
+]}
 const metrics = [
   ['visitors', 'Уникальные посетители'], ['visits', 'Посещения'],
   ['listeners', 'Уникальные слушатели'], ['liveListeners', 'Слушатели прямого эфира'],
   ['demoListeners', 'Слушатели демозаписи'], ['plays', 'Запуски воспроизведения'],
   ['listenSeconds', 'Время прослушивания, с'], ['players', 'Уникальные игроки'],
   ['rounds', 'Начатые раунды'], ['finished', 'Завершённые раунды'],
-  ['wins', 'Победы'], ['messages', 'Сообщения в чате']
+  ['gameSeconds','Время в игре, с'], ['wins', 'Победы'], ['messages', 'Сообщения в чате']
 ];
 const gameMetrics = metrics.filter(([key]) => ['players', 'rounds', 'finished', 'wins'].includes(key));
-const gameTitles = {grill: 'Жаркая смена', quiz: 'Новогодний тест'};
+const gameTitles = {descent:'Большой спуск', hunt:'Съедобный маршрут', grill: 'Жаркая смена', quiz: 'Новогодний тест'};
 const integer = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 0});
 const safeNumber = value => Number.isFinite(Number(value)) ? Math.max(0, Math.round(Number(value))) : 0;
 const isoDay = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : '';
@@ -30,6 +37,7 @@ function csvReport(report) {
   const rows = [header, row('Итого', period(report), report.totals),
     ...report.days.map(day => row('День', isoDay(day.day), day)),
     ...report.games.map(game => row('Игра', gameName(game.game), game, gameMetrics))];
+  for(const table of portalTables(report)){rows.push([], [table.title],table.headers,...table.rows)}
   const escaped = rows.map(items => items.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(';'));
   return new Blob(['\ufeff', escaped.join('\r\n'), '\r\n'], {type:'text/csv;charset=utf-8'});
 }
@@ -91,6 +99,7 @@ async function workbookReport(report) {
     {name:'Игры',title:'Участие в играх',subtitle:period(report),headers:['Игра',...gameMetrics.map(([,label])=>label)],
       rows:report.games.map(game=>[gameName(game.game),...gameMetrics.map(([key])=>safeNumber(game[key]))]),widths:[30,24,24,24,17]}
   ];
+  sheets.push(...portalTables(report).map(t=>({name:t.name,title:t.title,subtitle:period(report),headers:t.headers,rows:t.rows,widths:t.headers.map((_,i)=>i?23:32)})));
   const relation = (id,type,target) => '<Relationship Id="rId'+id+'" Type="'+relationshipNS+'/'+type+'" Target="'+target+'"/>';
   const relationships = body => xmlHeader+'<Relationships xmlns="'+packageNS+'/relationships">'+body+'</Relationships>';
   const override = (path,type) => '<Override PartName="/'+path+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+type+'+xml"/>';
@@ -188,11 +197,12 @@ async function presentationReport(report) {
   const header = ['Игра','Уникальные игроки','Начатые раунды','Завершённые раунды','Победы'];
   const headerCells=header.map(text=>({text,options:{bold:true,color:palette.white,fill:palette.night}}));
   const byKey = new Map(report.games.map(g=>[g.game,g]));
-  const gameRows = ['grill','quiz'].map(key=>[gameName(key),...gameMetrics.map(([metric])=>integer.format(safeNumber(byKey.get(key)?.[metric])))]);
+  const gameRows = ['descent','hunt','grill','quiz'].filter(key=>key==='quiz'||byKey.get(key)?.rounds>0).map(key=>[gameName(key),...gameMetrics.map(([metric])=>integer.format(safeNumber(byKey.get(key)?.[metric])))]);
   games.addTable([headerCells,...gameRows],{x:.67,y:2.08,w:12,autoPage:false,margin:.13,rowH:.74,colW:[3.04,2.28,2.32,2.54,1.82],
     fontFace:'Aptos',fontSize:17,color:palette.ink,border:{type:'solid',color:palette.white,pt:1},fill:palette.light,valign:'middle'});
   tile(games,.67,4.9,5.9,'Все начатые раунды',num('rounds'),palette.blue,palette.white);
   tile(games,6.78,4.9,5.89,'Все завершённые раунды',num('finished'));
+  for(const table of portalTables(report)){const rows=table.rows.length?table.rows:[['Пока нет данных',...table.headers.slice(1).map(()=> '—')]];for(let start=0;start<rows.length;start+=7){const slide=base(table.title+(start?' · продолжение':''));slide.addTable([table.headers.map(text=>({text,options:{bold:true,color:palette.white,fill:palette.night}})),...rows.slice(start,start+7)],{x:.67,y:2.08,w:12,autoPage:false,margin:.1,rowH:.48,colW:table.headers.map(()=>12/table.headers.length),fontFace:'Aptos',fontSize:14,color:palette.ink,border:{type:'solid',color:palette.white,pt:1},fill:palette.light,valign:'middle'});addText(slide,'Игроки — анонимные браузеры. Новые показатели собираются с обновления портала.',.67,6.35,12,.3,{fontSize:12,color:palette.muted})}}
   const data = await deck.write({outputType:'uint8array',compression:true});
   return new Blob([data],{type:mediaTypes.pptx});
 }

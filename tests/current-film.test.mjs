@@ -5,7 +5,7 @@ import {scenePlacement,filmTime,idleSourceTime,idleTimeForPose} from '../public/
 const current=readFileSync(new URL('../public/cinematic-intro.mjs',import.meta.url),'utf8').match(/assetRoot='\/assets\/film-v(\d+)\/'/)[1];
 const root=new URL(`../public/assets/film-v${current}/`,import.meta.url);
 const manifest=JSON.parse(readFileSync(new URL('manifest.json',root)));
-const report=JSON.parse(readFileSync(new URL("./fixtures/media-verification.json",import.meta.url)));
+const report=JSON.parse(readFileSync(new URL(`./fixtures/media-verification.json`,import.meta.url)));
 for(const variant of ['portrait','landscape']){
  const m=manifest[variant];
  test(`${variant}: new Seedance media, sound and frame-matched seams are shipped`,()=>{

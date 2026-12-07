@@ -1,3 +1,5 @@
+import {configureForms} from './site-forms.mjs?v=87';
+import {observeBlocks} from './portal-telemetry.mjs?v=78';
 import {applySiteCopy} from './copy.mjs';
 const $=s=>document.querySelector(s), newId=()=>crypto.randomUUID();
 function read(storage,key,fallback){try{return JSON.parse(storage.getItem(key))??fallback}catch{return fallback}}
@@ -21,12 +23,14 @@ function visit(){
 export function goal(name){if(counter&&window.ym)window.ym(Number(counter),'reachGoal',name)}
 const rounds={};export function gameEvent(game,finish=false,won=false){
  visit();if(!finish){rounds[game]=newId();add('round',game,0,rounds[game]);goal(game+'_start')}
- else if(rounds[game]){add('finish',game,Number(won&&game==='grill'),rounds[game]+'-end');delete rounds[game];goal(game+'_finish')}
+ else if(rounds[game]){add('finish',game,Number(won&&['grill','descent','hunt'].includes(game)),rounds[game]+'-end');delete rounds[game];goal(game+'_finish')}
 }
 function metrika(id){if(counter===id)return;if(counter&&window.ym)window.ym(Number(counter),'destruct');counter=id;if(!id)return;
  if(!window.ym){const ym=function(){(ym.a??=[]).push(arguments)};ym.l=Date.now();window.ym=ym;const tag=document.createElement('script');tag.async=true;tag.src='https://mc.yandex.ru/metrika/tag.js';document.head.append(tag)}
  window.ym(Number(id),'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false})
 }
+// Standalone kitchen uses the same visit and counter definitions as the site.
+export function gameStation(config){visit();metrika(config.settings.counter)}
 export function listen(media,subject){
  let active=false,last=0,frac=0,started=false;
  function flush(){if(!active)return;const t=performance.now();frac+=Math.max(0,Math.min(65,(t-last)/1000));last=t;const n=Math.floor(frac);if(n>0){frac-=n;visit();add('listen',subject,n)}}
@@ -53,21 +57,22 @@ function apply(s){
  const hours=clock(start)+'–'+(date(start)===date(end)?'':date(end)+' ')+clock(end)+' МСК';
  if(hours!=='10:00–16:00 МСК')edits['hero.79ed6c2d9e26']??=hours;
  }
- applySiteCopy(edits).catch(()=>{});metrika(s.settings.counter);
+ applySiteCopy(edits).then(()=>{if(s.settings.editor){$('#legal-copy').textContent=s.settings.editor.footerText;$('#legal-copy').hidden=!s.settings.editor.footerVisible}}).catch(()=>{});metrika(s.settings.counter);
  const form=$('#chat-form'),open=s.settings.chatOpen;form.querySelectorAll('input,textarea,button').forEach(el=>el.disabled=!open);
  if(!state||open!==state.settings.chatOpen||s.settings.moderated!==state.settings.moderated)$('#chat-status').textContent=open?(s.settings.moderated?'Сообщения публикуются после проверки.':'Чат открыт.'):'Приём сообщений закрыт.';
- state=s
+ configureForms(s.settings);state=s
 }
 export function station(initial,onChange){
- addEventListener('vmeste-round',e=>gameEvent(e.detail.game,e.detail.finish,e.detail.won));apply(initial);visit();setInterval(send,5000);
+ addEventListener('vmeste-round',e=>gameEvent(e.detail.game,e.detail.finish,e.detail.won));apply(initial);visit();observeBlocks(add);setInterval(send,5000);
  let lastActivity=0;for(const type of ['pointerdown','keydown','scroll'])addEventListener(type,()=>{if(Date.now()-lastActivity>30000){visit();lastActivity=Date.now()}},{passive:true});
  let busy=false,lastMessages=null;
- async function messages(){if($('#chat').hidden)return;const response=await fetch('/api/chat',{cache:'no-store'});if(!response.ok)return;const rows=await response.json(),sig=JSON.stringify(rows);if(sig===lastMessages)return;lastMessages=sig;const box=$('#chat-messages');
+ async function messages(){if($('#chat').hidden||document.querySelector('#minute-game[open]'))return;const response=await fetch('/api/chat',{cache:'no-store'});if(!response.ok)return;const rows=await response.json(),sig=JSON.stringify(rows);if(sig===lastMessages)return;lastMessages=sig;const box=$('#chat-messages');
  if(!rows.length){if(!box.querySelector('.empty')){const p=document.createElement('p');p.className='empty';p.textContent='Здесь будут ваши приветы и поздравления.';box.replaceChildren(p)}return}
- const atEnd=box.scrollHeight-box.clientHeight-box.scrollTop<30;const frag=document.createDocumentFragment();for(const r of rows){const p=document.createElement('p'),name=document.createElement('strong'),body=document.createElement('span');p.className='chat-message';name.textContent=r.author;body.textContent=r.body;p.append(name,body);frag.append(p)}box.replaceChildren(frag);if(atEnd)box.scrollTop=box.scrollHeight
+ const atEnd=box.scrollHeight-box.clientHeight-box.scrollTop<30;const frag=document.createDocumentFragment();for(const r of rows){const p=document.createElement('p'),name=document.createElement('strong'),body=document.createElement('span');p.className='chat-message';name.textContent=r.author;body.textContent=r.body;p.append(name,body);if(r.official){p.classList.add('official');name.textContent='✦ '+r.author}if(r.reply_to){const reply=rows.find(x=>x.id===r.reply_to);if(reply){const quote=document.createElement('small');quote.textContent='Ответ '+reply.author+': '+reply.body.slice(0,100);p.prepend(quote)}}if(r.image){const img=document.createElement('img');img.src=r.image;img.alt='Изображение от '+r.author;img.loading='lazy';p.append(img)}frag.append(p)}box.replaceChildren(frag);if(atEnd)box.scrollTop=box.scrollHeight
  }
- let submission=null;$('#chat-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,button=f.querySelector('[type=submit]'),v=new FormData(f),author=v.get('name'),body=v.get('message');if(!submission||author!==submission.author||body!==submission.body)submission={browser,id:newId(),author,body};button.disabled=true;
- try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(submission)}),reply=await r.json();if(!r.ok)throw Error(reply.error||'Повторите отправку.');$('#chat-status').textContent=reply.status==='pending'?'Спасибо! Сообщение отправлено на проверку.':'Ваше сообщение опубликовано.';f.elements.message.value='';submission=null;goal('chat_submit');await messages()}catch(err){$('#chat-status').textContent=err.message||'Не удалось отправить сообщение. Повторите попытку.'}finally{button.disabled=!state.settings.chatOpen}};
+ const imageField=document.createElement('label');imageField.className='chat-attachment';imageField.textContent='Прикрепить изображение · до 3 МБ';const imageInput=document.createElement('input');imageInput.type='file';imageInput.accept='image/jpeg,image/png,image/webp';imageField.append(imageInput);$('#chat-form').append(imageField);let attachment='';imageInput.onchange=async()=>{attachment='';const file=imageInput.files[0];if(!file)return;if(file.size>3*1024*1024){$('#chat-status').textContent='Изображение больше 3 МБ';imageInput.value='';return}const button=$('#chat-form [type=submit]');button.disabled=true;try{const r=await fetch('/api/chat/image',{method:'POST',headers:{'Content-Type':file.type,'X-Chat-Browser':browser},body:file}),v=await r.json();if(!r.ok)throw Error(v.error);attachment=v.url;$('#chat-status').textContent='Изображение прикреплено и будет проверено редакцией'}catch(e){$('#chat-status').textContent=e.message;imageInput.value=''}finally{button.disabled=!state.settings.chatOpen}};
+ let submission=null;$('#chat-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,button=f.querySelector('[type=submit]'),v=new FormData(f),author=v.get('name'),body=v.get('message');if(!submission||author!==submission.author||body!==submission.body||attachment!==submission.image)submission={browser,id:newId(),author,body,image:attachment};button.disabled=true;
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(submission)}),reply=await r.json();if(!r.ok)throw Error(reply.error||'Повторите отправку.');$('#chat-status').textContent=reply.status==='pending'?'Спасибо! Сообщение отправлено на проверку.':'Ваше сообщение опубликовано.';f.elements.message.value='';submission=null;attachment='';imageInput.value='';goal('chat_submit');await messages()}catch(err){$('#chat-status').textContent=err.message||'Не удалось отправить сообщение. Повторите попытку.'}finally{button.disabled=!state.settings.chatOpen}};
  async function update(){if(busy)return;busy=true;try{const fresh=await configuration();if(fresh.revision>=0&&(fresh.revision!==state.revision||fresh.active!==state.active)){const prev=state;apply(fresh);onChange(fresh,prev)}if(!document.hidden)await messages()}catch{}finally{busy=false}}
  messages().catch(()=>{});setInterval(update,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){visit();update()}else send()});addEventListener('online',()=>{update();send()});addEventListener('pagehide',send)
 }

@@ -19,6 +19,25 @@ test('reverse scroll returns through the same media frames without a second surf
 test('seek waits for decoded data; latest target survives loading',()=>{
  const v=new Movie();v.readyState=0;const t=new ScrollFilmTransport(v);t.seek(5);t.seek(8);assert.equal(v.assignments.length,0);v.readyState=3;v.dispatchEvent(new Event('loadeddata'));assert.deepEqual(v.assignments,[8]);
 });
+test('missing seeked event does not permanently lock the latest scroll target',()=>{
+ const v=new Movie(),decoded=[],t=new ScrollFilmTransport(v,{onDecoded:f=>decoded.push(f.time)});
+ t.seek(5);t.seek(9);v.seeking=false;t.sync();assert.deepEqual(v.assignments,[5,9]);assert.deepEqual(decoded,[5]);
+ v.seeking=false;t.sync();assert.equal(t.inFlight,false);assert.deepEqual(decoded,[5,9]);
+});
+test('wide layouts fit the actual centred hero without enlarging its characters',()=>{
+ const g={width:2048,heroLeft:342.5,heroWidth:1363,heroHeight:812,heroTop:100,prizeTop:912,scroll:0,mobile:false};
+ const r=worldRect(g);assert.equal(r.w,1363);assert.equal(r.x,342.5);assert.equal(r.w/r.h,16/9);
+});
+test('descent subtracts page scrolling once and never adds drift into the prize copy',()=>{
+ for(const width of [320,390,700,1024,1920]){
+  const mobile=width<=700,g={width,mobile,heroHeight:mobile?width*16/9:812,heroTop:72,prizeTop:900,landing:{left:width*.62,top:980,width:width*.28,height:160}};
+  const meta={landingBounds:[.5,.6,.9,.9]},start=worldRect({...g,scroll:0},meta),end=worldRect({...g,scroll:900},meta);
+  for(const p of [.2,.4,.6,.8]){const r=worldRect({...g,scroll:900*p},meta),t=p*p*(3-2*p),bottom=r.y+900*p+.9*r.h;
+   const expected=(start.y+.9*start.h)*(1-t)+(end.y+900+.9*end.h)*t;
+   assert.ok(Math.abs(bottom-expected)<.001,'rider drifted below its document-space trajectory');
+  }
+ }
+});
 test('film rest and scroll endpoints map to exact encoded frames',()=>{
  const m={join:5,end:10,fps:24};assert.equal(filmTime(0,m),5);assert.equal(filmTime(1,m),10);assert.equal(filmTime(-8,m),5);assert.equal(filmTime(3,m),10);assert.equal(filmTime(.5,m),7.5);
 });
@@ -87,7 +106,7 @@ test('opening snow is centred in the viewport before it settles below the header
 
 
 test('top exits preserve scale and never enlarge the scene to hide a cropped tube',()=>{
- const manifest=JSON.parse(readFileSync(new URL('../public/assets/film-v33/manifest.json',import.meta.url)));
+ const manifest=JSON.parse(readFileSync(new URL('./fixtures/film-v28.json',import.meta.url)));
  for(const [width,viewportHeight,mobile] of [[320,568,true],[375,812,true],[393,852,true],[430,932,true],[768,1024,false],[1024,768,false],[1440,900,false],[1920,1080,false]]){
   const heroHeight=mobile?690:800,prizeTop=heroHeight+100;
   const meta=manifest[mobile?'portrait':'landscape'];

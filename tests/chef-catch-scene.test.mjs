@@ -1,0 +1,7 @@
+import test from'node:test';import assert from'node:assert/strict';import*as T from'../public/vendor/three/three.module.min.js';import{createCatchWorld}from'../public/chef-catch-scene.mjs';import{CatchShift,CATCH}from'../public/chef-catch.mjs';
+test('catching scene keeps the mitten on the handle across all lanes and renders independent food',()=>{
+ const w=createCatchWorld(),g=new CatchShift(),point=new T.Vector3();g.start();let visibleMax=0,worst=0;
+ for(let i=0;i<2200;i++){const p=g.patties.filter(p=>p.state==='flying').sort((a,b)=>a.landAt-b.landAt)[0];if(p)g.move(p.target);g.advance(1/120);w.update(g,g.time);w.scene.updateMatrixWorld(true);w.avatar.rightGrip.getWorldPosition(point);worst=Math.max(worst,point.distanceTo(w.worldGrip));assert.equal(w.pool.filter(x=>x.visible).length,g.patties.length);visibleMax=Math.max(visibleMax,g.patties.length);assert.equal(w.patty.visible,false);}
+ assert.ok(g.caught>20);assert.ok(visibleMax>=3);assert.ok(worst<.002,`grip distance ${worst}`);assert.equal(w.scene.children.filter(o=>o.isHemisphereLight)[0].intensity,.48);w.dispose();
+});
+test('landing lanes stay in the portrait camera frame',()=>{const camera=new T.PerspectiveCamera(50,390/546,.1,45);camera.position.set(Math.sin(.08)*6.2,4.1,.35+Math.cos(.08)*6.2);camera.lookAt(0,1.38,.35);camera.updateMatrixWorld();for(const x of CATCH.lanes){const p=new T.Vector3(x,1.16,CATCH.z).project(camera);assert.ok(Math.abs(p.x)<.9&&Math.abs(p.y)<.9)}});

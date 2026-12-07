@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Жаркий Новый год на Вместе радио. Готовим праздник вместе — 16 декабря, 10:00–16:00 МСК."><title>Жаркий Новый год — Вместе радио</title><link rel="preload" href="/assets/fonts/brand.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=type34"><link rel="preload" href="/assets/fonts/tasty-book.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/typography.css?v=34"><link rel="stylesheet" href="/layout.css?v=36"><link rel="stylesheet" href="/station.css"><script id="startup-recovery">
+<html lang="ru"><head><link rel="icon" href="/assets/fonts/brand.svg" type="image/svg+xml"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Жаркий Новый год на Вместе радио. Готовим праздник вместе — 16 декабря, 10:00–16:00 МСК."><title>Жаркий Новый год — Вместе радио</title><link rel="modulepreload" href="/app.mjs?v=review92"><link rel="preload" href="/content.json" as="fetch" crossorigin><link rel="preload" href="/assets/fonts/brand.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/tasty-book.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/typography.css?v=34"><script id="startup-recovery">
 (()=>{
  let timer=setTimeout(recover,16000);
- window.__vmesteAppReady=()=>{clearTimeout(timer);timer=null};
+ window.__vmesteAppReady=()=>{clearTimeout(timer);timer=null;document.documentElement.classList.remove('intro-boot')};
  function recover(){
-  if(!timer)return;clearTimeout(timer);timer=null;window.__vmesteBootExpired=true;
+  if(!timer)return;clearTimeout(timer);timer=null;window.__vmesteBootExpired=true;document.documentElement.classList.remove('intro-boot');
   document.body.classList.remove('scene-entering','cinematic-running','film-loading');
   const status=document.getElementById('radio-status'),radio=document.getElementById('radio-audio'),button=document.getElementById('radio-button');
   if(!window.vmesteStage||!window.vmesteStage.settings.sound||window.vmesteStage.source!=='demo'){if(status)status.textContent='Настройки плеера загружаются.';return}
@@ -19,63 +19,98 @@
  addEventListener('unhandledrejection',recover);
 })();
 </script>
+<style>html.intro-boot:before{content:"";position:fixed;inset:0;z-index:2147480000;background:white;pointer-events:none}</style>
 <script id="desktop-entry">
 (()=>{
- // A desktop visit to the main screen begins with its opening, including
+ // A root visit to the main screen begins with its opening, including
  // refresh after scrolling. Deep links/history and accessibility stay intact.
  const query=new URLSearchParams(location.search);
  const root=!location.hash||location.hash==='#hero';
  const historyVisit=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
- const opening=root&&!historyVisit&&matchMedia('(min-width: 701px)').matches&&
-    !matchMedia('(prefers-reduced-motion: reduce)').matches&&
+ const opening=root&&!historyVisit&&
     !query.has('skipIntro')&&!query.has('captureHero');
  history.scrollRestoration=opening?'manual':'auto';
  if(opening){
+  document.documentElement.classList.add('intro-boot');
   scrollTo({top:0,left:0,behavior:'instant'});
  }
 })();
-</script></head>
-<body class="scene-entering cinematic-running film-loading">
-<header class="header"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВМЕСТЕ<br>РАДИО</span></a><nav aria-label="Основная навигация"><a href="#prize">Розыгрыш</a><a href="#guests">Программа</a><a href="#chat">Чат</a><a href="#game">Играть</a></nav><a class="header-phone" href="tel:88002000830"><small>Прямой эфир</small>8 800 200 08 30</a><button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false">Меню</button></header>
+</script><link rel="stylesheet" href="/runner/modal.css?v=78"><link rel="stylesheet" href="/figma-dec4.css?v=review90"></head>
+<body class="figma-site">
+<button id="motion-toggle" class="animation-toggle" type="button" aria-pressed="true" aria-label="Выключить анимацию" title="Выключить анимацию"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5H10V19H7ZM14 5H17V19H14Z"/></svg></button>
+<header class="header"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВМЕСТЕ<br>РАДИО</span></a><nav aria-label="Основная навигация"><a href="#prize">Розыгрыш</a><a href="#guests">Программа</a><a href="#chat">Чат</a><a href="#game">Играть</a></nav><a class="header-phone" href="tel:88002000830"><small>Прямой эфир</small>8 800 200 08 30</a><button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button></header>
 <main>
 <section class="hero scene" id="hero" aria-labelledby="hero-title">
 <div class="hero-art" aria-hidden="true">
-<div class="prop hero-radio" data-prop="radio" data-motion="loop"></div><div class="prop hero-vinyl" data-prop="vinyl" data-motion="loop"></div><div class="prop hero-medallion" data-prop="medallion" data-motion="loop"></div><div class="prop hero-note" data-prop="note" data-motion="loop"></div><div class="prop hero-star" data-prop="star" data-motion="loop"></div>
+<div class="figma-object hero-radio"><div class="radio-crop"><img src="/assets/figma-dec4/eaaf4.webp" alt="" fetchpriority="high"></div></div>
+<div class="figma-object hero-vinyl"><img src="/assets/white-v22/vinyl-clean-poster.webp" alt=""></div>
+<div class="figma-object hero-snowman"><img src="/assets/figma-dec4/bec72.webp" alt=""></div>
+<div class="figma-object hero-tube"><img src="/assets/figma-dec4/0145e.webp" alt=""></div>
+<div class="figma-object hero-microphone"><img src="/assets/white-v22/microphone-clean-poster.webp" alt=""></div>
+<div class="figma-object hero-medallion"><img src="/assets/figma-dec4/f3b3b.webp" alt=""></div>
+<div class="figma-object hero-note chrome-note"><img src="/assets/figma-dec4/e2b40.webp" alt=""></div>
+<div class="figma-object hero-orange-note"><img src="/assets/figma-dec4/b2daa.webp" alt=""></div>
+<div class="figma-object hero-blur-orange"><img src="/assets/figma-dec4/b2daa.webp" alt=""></div>
+<div class="figma-object hero-blur-chrome chrome-note"><img src="/assets/figma-dec4/e2b40.webp" alt=""></div>
 </div>
-<div class="intro-sound-control"><button id="intro-sound">Смотреть со звуком</button><button id="effects-mute" hidden>Без звука</button></div>
-<div class="hero-copy"><p class="eyebrow">ГОТОВИМ ПРАЗДНИК ВМЕСТЕ!</p><h1 id="hero-title">ЖАРКИЙ <br>НОВЫЙ ГОД<span>НА «ВМЕСТЕ РАДИО»</span></h1><p class="event-date">16 ДЕКАБРЯ <span>10:00–16:00 МСК</span></p></div><div id="player-anchor" aria-hidden="true"></div>
-<div class="scroll-cue">ЛИСТАЙ — ПРАЗДНИК НАЧИНАЕТСЯ<span></span></div>
+<div class="hero-copy"><p class="eyebrow">ГОТОВИМ ПРАЗДНИК ВМЕСТЕ!</p><h1 id="hero-title">ЖАРКИЙ <br class="mobile-break">НОВЫЙ ГОД<span>НА «ВМЕСТЕ РАДИО»</span></h1><p class="event-date">16 ДЕКАБРЯ <span>С 10:00 ДО 16:00 МСК</span></p></div><div id="player-anchor" aria-hidden="true"></div>
+<div class="scroll-cue" aria-hidden="true"><span></span></div>
 </section>
-<section class="scene prize" id="prize"><div class="content prize-content"><p class="eyebrow">САМЫЙ ЗИМНИЙ ПОДАРОК</p><div class="prize-heading"><h2>С ГОРКИ —<br>И ТОЧКА!</h2><div id="rider-landing" class="prize-figure" aria-hidden="true"></div></div><div class="prize-details"><p class="lead">Выиграй ватрушку из уникальной корпоративной коллекции!</p><p>Заполни анкету и участвуй в розыгрышах в прямом эфире. Возможно, именно тебе достанется самый зимний подарок!</p><form id="prize-form"><div class="fields"><label>Имя<input name="firstName" autocomplete="given-name" required></label><label>Фамилия<input name="lastName" autocomplete="family-name" required></label><label>Номер телефона<input name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000 00 00" required pattern="[+0-9()\s-]{10,20}"></label><label>ПБО / подразделение<input name="division" required></label><label>Город<input name="city" autocomplete="address-level2" required></label></div><label class="consent"><input type="checkbox" required><span>Я даю <button type="button" class="text-link" data-consent="consent">согласие на обработку персональных данных</button></span></label><label class="consent"><input type="checkbox" required><span>Я подтверждаю согласие с <button type="button" class="text-link" data-consent="policy">Политикой обработки персональных данных</button></span></label><button type="submit" class="button" id="prize-submit">ХОЧУ ВАТРУШКУ!</button><p class="status" id="prize-status" role="status">Приём заявок начнётся 4 декабря.</p></form><button class="text-link" id="rules-open">Правила участия в розыгрыше</button></div></div></section>
-<section class="scene guests" id="guests"><div class="content wide"><p class="eyebrow">ВСТРЕЧАЕМСЯ В ЭФИРЕ</p><h2>КТО К НАМ ЗАГЛЯНЕТ?<br>О ЧЁМ ПОГОВОРИМ?</h2><div class="art-slot guest-art-slot"><div class="prop side-right microphone" data-prop="microphone" data-motion="loop" aria-hidden="true"></div></div><div class="guest-grid" id="guest-grid"></div><h3>СЛУШАЙ И УЧАСТВУЙ!</h3><div class="participation"><a href="tel:88002000830"><b>ЗВОНИ В ЭФИР</b><span>8 800 200 08 30*</span></a><a href="https://t.me/+79030066003"><b>ПЕРЕДАВАЙ ПРИВЕТЫ</b><span>Telegram / MAX<br>+7 903 006 60 03*</span></a><a href="#chat"><b>ПИШИ В ЧАТ</b><span>Мы на одной волне*</span></a></div><a class="footnote" href="#legal">* Условия участия</a></div></section>
-<section class="scene chat" id="chat"><div class="prop chat-note" data-prop="note" data-motion="scrub" aria-hidden="true"></div><div class="content chat-content"><p class="eyebrow">НА ОДНОЙ ВОЛНЕ</p><h2>ЧАТ</h2><div class="chat-window" id="chat-messages" aria-live="polite"><p class="empty">Здесь будут ваши приветы и поздравления.</p></div><form id="chat-form"><label>Имя<input name="name" maxlength="60" required autocomplete="given-name"></label><label>Сообщение<textarea name="message" maxlength="1000" required placeholder="Передай привет своей команде"></textarea></label><button class="button" type="submit">ОТПРАВИТЬ</button><p class="status" id="chat-status" role="status">Чат откроется к праздничному эфиру.</p></form></div></section>
-<section class="scene leaders" id="leaders"><div class="prop medal-side" data-prop="medallion" data-motion="scrub" aria-hidden="true"></div><div class="content wide"><p class="eyebrow">ТЁПЛЫЕ СЛОВА ДЛЯ КАЖДОГО</p><h2>НОВЫЙ ГОД<br>ПОЗДРАВЛЕНЬЯ НЕСЁТ</h2><div class="leaders-grid" id="leaders-grid"></div></div></section>
-<section class="scene requests" id="requests"><div class="prop side-right request-vinyl" data-prop="vinyl" data-motion="loop" aria-hidden="true"></div><div class="content narrow"><p class="eyebrow">ТВОЙ ТРЕК В НАШЕМ ЭФИРЕ</p><h2>ЧТО ПОСЛУШАЕМ?</h2><p class="lead">Добавь любимую песню в новогодний эфир!</p><p>16 декабря на «Вместе радио» будем исполнять музыкальные желания. Напиши, какой трек тебе хочется услышать!</p><form id="request-form"><label>Исполнитель и название песни<input name="track" maxlength="180" required placeholder="Моя любимая новогодняя песня"></label><button class="button" type="submit">ОТПРАВИТЬ</button><p class="status" id="request-status" role="status">Стол заказов готовится к открытию.</p></form></div></section>
-<section class="scene stars" id="stars"><div class="prop star-left" data-prop="star" data-motion="loop" aria-hidden="true"></div><div class="prop star-right" data-prop="star" data-motion="scrub" aria-hidden="true"></div><div class="content centered"><p class="eyebrow">ПРАЗДНИК ЗВУЧИТ ЯРЧЕ</p><h2>ЗВЁЗДНЫЕ ПОЗДРАВЛЕНИЯ<br>С ПЫЛУ С ЖАРУ!</h2><div class="stars-grid" id="stars-grid"></div></div></section>
-<section class="scene quiz" id="quiz"><div class="prop side-left quiz-house" data-prop="house" data-motion="loop" aria-hidden="true"></div><div class="content narrow right"><p class="eyebrow">ПЯТЬ ВОПРОСОВ О ПРАЗДНИКЕ</p><h2>КАКОЙ У ТЕБЯ<br>ГРАДУС НОВОГО ГОДА?</h2><div id="quiz-box"></div></div></section>
-<section class="scene game game-3d" id="game" aria-labelledby="game-title">
- <div class="content game-content">
-  <div class="game-intro"><p class="eyebrow">ГОТОВИМ ПРАЗДНИК ВМЕСТЕ</p><h2 id="game-title">ЖАРКАЯ СМЕНА.<br><span>БОЛЬШАЯ КОМАНДА.</span></h2><p class="lead">60 секунд, четыре позиции и одна команда.<br>Собери 12 порций и открой новогодний 3D-мультик.</p></div>
-  <div class="game-board" id="game-board" tabindex="-1">
-   <div class="shift-road" aria-label="Три задания"><span class="shift-step" data-state="current">01 <b>ГОСТИ</b></span><span class="shift-step">02 <b>КОМАНДА</b></span><span class="shift-step">03 <b>ЗАБОТА</b></span></div>
-   <div class="grill-hud"><div class="shift-order"><small>СЕЙЧАС ГОТОВИМ ВМЕСТЕ</small><h3 id="game-shift-title">Гости — наш приоритет</h3><div class="order-line"><div><i id="game-order-meter"></i></div><b id="game-order-progress">0 / 3</b></div></div><div class="game-stats"><span><b id="game-time">60</b><small>СЕКУНД</small></span><span><b id="game-score">0</b><small>ПОДАНО</small></span><span><b id="game-points">0</b><small>ОЧКОВ</small></span></div></div>
-   <div id="grill-stage" class="grill-stage" role="img" aria-label="Гриль с четырьмя отдельными интерактивными позициями"></div>
-   <div id="game-event" class="game-event" aria-live="polite"></div>
-   <div id="grill-controls" class="grill-controls" role="group" aria-label="Позиции гриля, клавиши от 1 до 4"></div>
-   <p id="game-hint" class="game-hint" role="status">Дождись сигнала. Переверни, затем подай. Кнопки 1–4 или касание.</p>
-   <div class="game-toolbar"><button type="button" class="team-help" id="game-help" disabled><span>ПОМОЩЬ КОМАНДЫ · 0/3</span><i id="game-team-meter"></i></button><div><button type="button" id="game-pause" hidden>Пауза</button><button type="button" id="game-sound" aria-pressed="false">Звук выкл.</button></div></div>
-   <div id="game-result" class="game-result" hidden><p class="eyebrow">ИТОГ СМЕНЫ</p><h3 id="game-result-title"></h3><p id="game-result-copy"></p></div>
-   <div id="game-finale" class="game-finale" hidden><video id="game-reward-video" muted playsinline preload="none"  aria-label="Праздничный мультфильм для команды"></video><p id="game-film-status"></p><button class="text-link" id="game-film-play" type="button" hidden>СМОТРЕТЬ МУЛЬТИК</button></div>
-   <div class="game-start-row"><button type="button" class="button" id="game-start" disabled>НАЧАТЬ СМЕНУ</button><button type="button" class="text-link" id="game-watch" hidden>СМОТРЕТЬ ОТКРЫТЫЙ ФИНАЛ</button></div>
-  </div>
-  <details class="game-rules"><summary>Как получить бонусы и пройти игру</summary><div><p><b>Три заказа за 60 секунд.</b> Подай сначала 3, затем 4 и ещё 5 готовых порций. Сигнал «Перевернуть» — готова первая сторона, «Подать» — вторая. За подгоревшую порцию очков нет: очисти позицию. Если одновременно сгорят все четыре, загорится гриль и на помощь приедет снеговик-пожарный.</p><p><b>Команда рядом.</b> Три подачи заряжают помощь. Команда перевернёт готовые стороны и очистит занятые подгоревшими порциями места. На четыре секунды включится подстраховка.</p><p><b>Неожиданные подарки.</b> На 4-й, 8-й и 10-й подаче открывается сюрприз: снежную подстраховку на 7 секунд, 50 очков от благодарного гостя или полный заряд помощи.</p><p><b>Победа для всех.</b> Выполни все три заказа, чтобы увидеть мультфильм. При уходе со страницы или прокрутке за пределы игры смена приостанавливается. Звук включается отдельно; радио продолжает играть.</p><small>Праздничная игра о командной работе. Время приготовления условное.</small></div></details>
- </div>
+<section class="scene prize" id="prize"><div class="content prize-content"><p class="eyebrow">САМЫЙ ЗИМНИЙ ПОДАРОК</p><div class="prize-heading"><h2>С ГОРКИ — <span class="prize-break">И ТОЧКА!</span></h2><div id="rider-landing" class="prize-figure" aria-hidden="true"><img src="/assets/figma-dec4/e6529.webp" alt="" loading="lazy"></div></div><div class="prize-details"><p class="lead">Выиграй ватрушку из уникальной корпоративной коллекции!</p><p>Заполни анкету и участвуй в розыгрышах в прямом эфире. Возможно, именно тебе достанется самый зимний подарок!</p><form id="prize-form"><div class="fields"><label>Имя<input name="firstName" autocomplete="given-name" required></label><label>Фамилия<input name="lastName" autocomplete="family-name" required></label><label>Номер телефона<input name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000 00 00" required pattern="[+0-9()\s-]{10,20}"></label><label>ПБО / подразделение<input name="division" required></label><label>Город<input name="city" autocomplete="address-level2" required></label></div><label class="consent"><input type="checkbox" required><span>Я даю <a class="text-link" target="_blank" rel="noopener" data-consent="consent" href="/legal/consent.html">согласие на обработку персональных данных</a></span></label><label class="consent"><input type="checkbox" required><span>Я подтверждаю согласие с <a class="text-link" target="_blank" rel="noopener" data-consent="policy" href="/legal/privacy.html">Политикой обработки персональных данных</a> и ознакомление с <a class="text-link" target="_blank" rel="noopener" data-consent="rules" href="/legal/rules.html">Правилами участия в розыгрыше</a></span></label><button type="submit" class="button" id="prize-submit">ХОЧУ ВАТРУШКУ!</button><p class="status" id="prize-status" role="status">Приём заявок начнётся 4 декабря.</p></form></div></div></section>
+<section class="scene guests" id="guests" hidden><div class="content wide"><p class="eyebrow">ВСТРЕЧАЕМСЯ В ЭФИРЕ</p><h2>КТО К НАМ ЗАГЛЯНЕТ?<br>О ЧЁМ ПОГОВОРИМ?</h2><div class="art-slot guest-art-slot"><img class="programme-microphone" src="/assets/white-v22/microphone-clean-poster.webp" alt="" loading="lazy"></div><div class="guest-grid" id="guest-grid"></div><div class="participation-panel"><h3>СЛУШАЙ И УЧАСТВУЙ!</h3><div class="participation"><a href="tel:88002000830"><b>ЗВОНИ В ЭФИР</b><span>8 800 200 08 30*</span><img src="/assets/figma-dec4/eb424.webp" alt="" loading="lazy"></a><a href="https://t.me/+79030066003"><b>ПЕРЕДАВАЙ ПРИВЕТЫ</b><span>Telegram / MAX +7 903 006 60 03*</span><img src="/assets/figma-dec4/d11c4.webp" alt="" loading="lazy"></a><a href="#chat"><b>ПИШИ В ЧАТ</b><span>Мы на одной волне*</span><img src="/assets/figma-dec4/0af90.webp" alt="" loading="lazy"></a></div><a class="footnote" href="#legal">* Условия участия</a></div></div></section>
+<section class="scene chat" id="chat" hidden><div class="chat-decoration" aria-hidden="true"><img class="chat-note" src="/assets/figma-dec4/d8051.webp" alt="" loading="lazy"><img class="chat-orange" src="/assets/figma-dec4/b2daa.webp" alt="" loading="lazy"><div class="chrome-note chat-chrome"><img src="/assets/figma-dec4/e2b40.webp" alt="" loading="lazy"></div><img class="chat-blur-orange" src="/assets/figma-dec4/b2daa.webp" alt="" loading="lazy"><div class="chrome-note chat-blur-chrome"><img src="/assets/figma-dec4/e2b40.webp" alt="" loading="lazy"></div></div><div class="content chat-content"><p class="eyebrow">НА ОДНОЙ ВОЛНЕ</p><h2>ЧАТ</h2><div class="chat-window" id="chat-messages" aria-live="polite"><p class="empty">Здесь будут ваши приветы и поздравления.</p></div><form id="chat-form"><label>Имя<input name="name" maxlength="60" required autocomplete="given-name"></label><label>Сообщение<textarea name="message" maxlength="1000" required placeholder="Передай привет своей команде"></textarea></label><button class="button" type="submit">ОТПРАВИТЬ</button><p class="status" id="chat-status" role="status">Чат откроется к праздничному эфиру.</p></form></div></section>
+<section class="scene leaders" id="leaders"><img class="medal-side" src="/assets/figma-dec4/f3b3b.webp" alt="" loading="lazy"><div class="content wide"><p class="eyebrow">ТЁПЛЫЕ СЛОВА ДЛЯ КАЖДОГО</p><h2>НОВЫЙ ГОД<br>ПОЗДРАВЛЕНИЯ НЕСЁТ</h2><div class="leaders-grid" id="leaders-grid"></div></div></section>
+<section class="scene requests" id="requests"><img class="request-art" src="/assets/white-v22/vinyl-clean-poster.webp" alt="" loading="lazy"><div class="request-ball"><img src="/assets/figma-dec4/cbd87.webp" alt="" loading="lazy"></div><div class="content narrow"><p class="eyebrow">ТВОЙ ТРЕК В НАШЕМ ЭФИРЕ</p><h2>ЧТО ПОСЛУШАЕМ?</h2><p class="lead">Добавь любимую песню в новогодний эфир</p><p>16 декабря на «Вместе радио» будем исполнять музыкальные желания. Напиши, какой трек тебе хочется услышать</p><form id="request-form"><label>Исполнитель и название песни<input name="track" maxlength="180" required placeholder="Моя любимая новогодняя песня"></label><label>От кого<input name="sender" maxlength="100" placeholder="Имя или команда · по желанию"></label><label>Для кого<input name="recipient" maxlength="100" placeholder="Кому передать песню · по желанию"></label><button class="button" type="submit">ОТПРАВИТЬ</button><p class="status" id="request-status" role="status">Стол заказов готовится к открытию.</p></form></div></section>
+
+<section class="scene quiz" id="quiz"><img class="quiz-headphones" src="/assets/figma-dec4/eb424.webp" width="400" height="400" alt="" loading="lazy" decoding="async"><div class="content narrow right"><p class="eyebrow">ПЯТЬ ВОПРОСОВ О ПРАЗДНИКЕ</p><h2>КАКОЙ У ТЕБЯ<br> ГРАДУС НОВОГО ГОДА?</h2><div id="quiz-box"></div></div></section>
+<section class="scene game" id="game" aria-labelledby="game-title"><div class="park-entry"><div class="park-entry-copy"><p class="eyebrow">ВМЕСТЕ РАДИО</p><h2 class="minute-title" id="game-title"><span>60 СЕКУНД</span><br>ДО НОВОГО ГОДА</h2><button class="button" type="button" data-minute-open disabled aria-busy="true">Играть</button></div><img class="park-entry-art game-medallion" src="/assets/figma-dec4/f3b3b.webp" loading="lazy" decoding="async" alt=""></div></section>
+<section class="family-gift" id="family-gift" aria-labelledby="family-gift-title">
+ <div class="family-gift-copy"><p class="eyebrow">Подарок на новоселье</p><h2 id="family-gift-title">Поможем Семейному дому стать домом!</h2><button class="button" id="family-gift-open" type="button" aria-haspopup="dialog">Подробности</button></div>
+ <div class="family-gift-art" aria-hidden="true"><img src="/assets/figma-dec4/ca00a.webp" width="1024" height="1024" loading="lazy" decoding="async" alt=""></div>
 </section>
 </main>
-<footer id="legal"><div class="footer-top"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВКУСНО —<br>И ТОЧКА</span></a><a class="megapolis-credit" href="https://megapolis.media/" target="_blank" rel="noopener noreferrer" aria-label="Мегаполис Медиа — перейти на сайт"><img src="/assets/partners/megapolis-media.png" alt="Мегаполис Медиа" width="205" height="41"></a><a href="#hero">В начало</a></div><p id="legal-copy"></p><div class="motion-controls"><button id="entrance-replay" class="text-link">Повторить вступление</button><button id="motion-toggle" class="text-link" aria-pressed="false">Пауза анимации</button></div><p class="copyright">ВМЕСТЕ РАДИО · 2026</p></footer>
-<div id="rider" aria-hidden="true" hidden><div class="rider-visual"><video id="idle-video" muted playsinline preload="none" poster="/assets/white-v22/snowman-clean-poster.png" data-src="/assets/white-v22/snowman-clean.mp4?v=fix-v30"></video></div></div>
-<div id="player" class="player"><button id="radio-button" aria-label="Слушать демозапись" aria-pressed="false"><span class="play-disk"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5L19 12L8 19Z"/></svg></span><span id="player-label">СЛУШАТЬ ЗДЕСЬ</span></button><small id="radio-status">Демозапись · эфир ещё не подключён</small><small id="site-period"></small></div><audio id="radio-audio" src="/assets/radio-demo.mp3" preload="none"></audio><audio id="greeting-audio" preload="none"></audio>
+<footer id="legal"><div class="footer-top"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВКУСНО —<br>И ТОЧКА</span></a><a class="megapolis-credit" href="https://megapolis.media/" target="_blank" rel="noopener noreferrer" aria-label="Мегаполис Медиа — перейти на сайт"><span class="mm-logo" role="img" aria-label="Мегаполис Медиа"><img src="/assets/figma-dec4/78383.svg" alt=""><img src="/assets/figma-dec4/15694.svg" alt=""><img src="/assets/figma-dec4/9c143.svg" alt=""></span></a><a class="back-to-top" href="#hero">В начало</a></div><p id="legal-copy"></p><p class="copyright">ВМЕСТЕ РАДИО · 2026</p></footer>
+<div id="rider" aria-hidden="true" hidden><div class="rider-visual"><video id="idle-video" muted playsinline preload="none" poster="/assets/white-v22/snowman-clean-poster.webp" data-src="/assets/white-v22/snowman-clean.mp4?v=fix-v30"></video></div></div>
+<div id="player" class="player"><button id="radio-button" aria-label="Радио ещё не запущено" disabled aria-pressed="false"><span class="play-disk"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5L19 12L8 19Z"/></svg></span><span id="player-label">СЛУШАТЬ ЗДЕСЬ</span></button><small id="radio-status" hidden></small><small id="site-period"></small></div><audio id="radio-audio" preload="none"></audio><audio id="greeting-audio" preload="none"></audio>
 <div class="toast" id="toast" role="status" hidden></div>
+<dialog id="family-gift-dialog" aria-labelledby="family-dialog-title">
+ <button class="family-dialog-close" type="button" aria-label="Закрыть">×</button>
+ <p class="eyebrow">Подарок на новоселье</p><h2 id="family-dialog-title">Поможем Семейному дому стать домом!</h2>
+ <div class="family-dialog-copy">
+ <p>Друзья, у фонда «Семья вместе» большое событие в этом году: 24 декабря откроет свои двери Семейный дом в Москве при детской больнице им. З.А. Башляевой!</p>
+ <p>Это место, где родители будут рядом с детьми во время длительного лечения. Нам очень хочется, чтобы здесь им было по-настоящему уютно и тепло.</p>
+ <p>Как и на любом новоселье, у Дома есть свой вишлист – список вещей, которые помогут сделать пространство максимально удобным для семей.</p>
+ <p>Если у вас есть возможность и желание помочь, выбирайте подарок для Семейного дома из вишлиста.</p>
+ </div>
+ <a class="button" id="family-wishlist" href="https://followish.io/mywishlist/evmip6n5muixgf" target="_blank" rel="noopener noreferrer">Вишлист</a>
+ <p class="family-gift-hint">Вы просто выбираете позицию и нажимаете кнопку «забронировать».</p>
+</dialog>
+<script type="module" src="/family-gift.mjs?v=86"></script>
 <dialog id="info-dialog"><button class="dialog-close" aria-label="Закрыть">×</button><h3 id="dialog-title"></h3><div id="dialog-content"></div></dialog>
 
-<noscript><style>.header,.hero-copy,.player,main>.scene{visibility:visible!important;opacity:1!important;pointer-events:auto!important}.intro-sound-control,.motion-controls,.hero-art{display:none!important}</style><p>Для прослушивания радио включите JavaScript.</p></noscript><script type="module" src="/app.mjs?v=studio37"></script></body></html>
+<script>
+(() => {
+  if (location.hash !== '#game' || !new URLSearchParams(location.search).has('skipIntro')) return;
+  const card = document.querySelector('#game .park-entry');
+  const controller = new AbortController();
+  const options = {signal: controller.signal, passive: true};
+  let frame = 0;
+  function align() {
+    frame = 0;
+    if (controller.signal.aborted || location.hash !== '#game' || !card.getClientRects().length) return;
+    card.scrollIntoView({block: 'center', behavior: 'instant'});
+  }
+  function queue() { if (!frame && !controller.signal.aborted) frame = requestAnimationFrame(align); }
+  const sizes = new ResizeObserver(queue);
+  sizes.observe(document.querySelector('main'));
+  for (const section of document.querySelectorAll('main > section')) sizes.observe(section);
+  function release() { controller.abort(); sizes.disconnect(); cancelAnimationFrame(frame); }
+  for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) window.addEventListener(event, release, options);
+  window.addEventListener('load', queue, options);
+  document.fonts?.ready.then(queue);
+  const ready = window.__vmesteAppReady;
+  window.__vmesteAppReady = () => { ready?.(); queue(); setTimeout(release, 3000); };
+  queue();
+})();
+</script>
+<noscript><style>.header,.hero-copy,.player,main>.scene{visibility:visible!important;opacity:1!important;pointer-events:auto!important}.intro-sound-control,.motion-controls,.hero-art{display:none!important}</style><p>Для прослушивания радио включите JavaScript.</p></noscript><script type="module" src="/app.mjs?v=review92"></script><script type="module" src="/runner/modal.js?v=89"></script></body></html>

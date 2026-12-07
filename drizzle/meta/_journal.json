@@ -15,6 +15,27 @@
       "when": 1795957800000,
       "tag": "0001_moderators",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796500000000,
+      "tag": "0002_portal",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796500001000,
+      "tag": "0003_submissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796660000000,
+      "tag": "0004_radio_operators",
+      "breakpoints": true
     }
   ]
 }

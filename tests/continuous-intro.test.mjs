@@ -1,8 +1,10 @@
+// Native image loading is asynchronous; movie-state fixtures keep artwork pending.
+globalThis.Image=class {complete=false;naturalWidth=0};
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {installCinematicIntro} from '../public/cinematic-intro.mjs';
 class Element extends EventTarget{
- constructor(tag='div'){super();this.tagName=tag;this.children=[];this.style={removeProperty(k){delete this[k]}};this.dataset={};this.hidden=false;this.paused=true;this.readyState=4;this.duration=10;this._time=0;this.plays=[];this.classList=new Set();this.classList.remove=(...x)=>x.forEach(s=>this.classList.delete(s));}
+ constructor(tag='div'){super();this.tagName=tag;this.children=[];this.style={setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}};this.dataset={};this.hidden=false;this.paused=true;this.readyState=4;this.duration=10;this._time=0;this.plays=[];this.classList=new Set();this.classList.remove=(...x)=>x.forEach(s=>this.classList.delete(s));}
  setAttribute(k,v){this[k]=v}getAttribute(k){return this[k]||null}append(n){this.children.push(n)}prepend(n){this.children.unshift(n)}
  querySelector(){return this.copy}load(){queueMicrotask(()=>this.dispatchEvent(new Event('loadeddata')))}
  get currentTime(){return this._time}set currentTime(t){this._time=t;this.seeking=true;queueMicrotask(()=>{this.seeking=false;this.dispatchEvent(new Event('seeked'))})}
@@ -16,7 +18,7 @@ function setup({idle=false,continuous=false}={}){
  handlers={};body=new Element();body.classList.add('cinematic-running');primary=new Element();mute=new Element();hero=new Element();hero.copy=new Element();player=new Element();header=new Element();controls=new Element();
  globalThis.document={hidden:false,body,createElement:t=>new Element(t),querySelector:s=>({'#intro-sound':primary,'#effects-mute':mute,'.header':header,'.intro-sound-control':controls}[s]),addEventListener:(n,f)=>(handlers[n]??=[]).push(f)};
  globalThis.addEventListener=document.addEventListener;globalThis.innerWidth=375;globalThis.scrollY=0;globalThis.scrollTo=()=>{globalThis.scrollY=0};
- const extra=continuous?{continuousIdle:true,idleStart:5,idleEnd:8,scrollStart:9,scrollKnots:[[0,9],[.12,9.5],[1,13]],idleSourceFrames:Array.from({length:73},(_,n)=>216+Math.round(12*Math.sin(Math.PI*n/72)**2))}:idle?{idleStart:241/24,idleEnd:313/24,idleSourceFrames:Array.from({length:73},(_,n)=>120-Math.round(12*Math.sin(Math.PI*n/72)**2))}:{};
+ const extra=continuous?{end:13,continuousIdle:true,idleStart:5,idleEnd:8,scrollStart:9,scrollKnots:[[0,9],[.12,9.5],[1,13]],idleSourceFrames:Array.from({length:73},(_,n)=>216+Math.round(12*Math.sin(Math.PI*n/72)**2))}:idle?{idleStart:241/24,idleEnd:313/24,idleSourceFrames:Array.from({length:73},(_,n)=>120-Math.round(12*Math.sin(Math.PI*n/72)**2))}:{};
  globalThis.fetch=async()=>({ok:true,json:async()=>({portrait:{file:'p.mp4',poster:'p.png',fps:24,join:5,end:10,...extra},landscape:{file:'l.mp4',poster:'l.png',fps:24,join:5,end:10,...extra}})});
 }
 const settle=()=>new Promise(r=>setImmediate(r));
@@ -60,7 +62,7 @@ test('scroll leaves the displayed idle pose and reverse returns to the shared an
  movie.advance(277/24);await settle();globalThis.scrollY=8;c.update();await settle();
  assert.equal(c.state.phase,'scroll');assert.equal(movie.currentTime,108/24);assert.equal(movie.paused,true);
  globalThis.scrollY=386;c.update();await settle();assert.equal(movie.currentTime,7.5);
- globalThis.scrollY=0;c.update();await settle();assert.equal(c.state.phase,'idle');assert.equal(movie.currentTime,241/24);
+ globalThis.scrollY=0;c.update();assert.equal(c.state.phase,'scroll');await settle();c.update();await settle();assert.equal(c.state.phase,'idle');assert.equal(movie.currentTime,241/24);
 });
 test('sound activation during the opening does not restart the picture',async()=>{
  setup();const {c,movie}=await mount({disabled:false});movie.advance(2.25);await settle();primary.onclick();
@@ -165,4 +167,145 @@ test('a page loaded in a background tab waits to show the opening in foreground'
  assert.equal(movie.plays.length,0,'do not spend or skip the intro in a hidden tab');assert.equal(movie.currentTime,0);
  document.hidden=false;for(const f of handlers.visibilitychange)f();await settle();
  assert.equal(c.active,true);assert.equal(movie.paused,false);assert.equal(movie.currentTime,0);c.finish();
+});
+
+test('silent Figma intro never requests audio focus and retains the same film on finish',async()=>{
+ setup({continuous:true});let focus=0;const {c,movie,layer}=await mount({disabled:false,allowSound:false,sceneClass:'figma-film-active',onAudioStart:()=>focus++});
+ primary.onclick();for(const f of handlers.pointerdown)f({target:{closest:()=>false}});
+ assert.equal(focus,0);assert.equal(movie.muted,true);assert.equal(body.classList.has('figma-film-active'),true);
+ movie.advance(5.04);c.update();await settle();assert.equal(c.state.phase,'idle');assert.equal(layer.children[0],movie);assert.equal(body.style['--intro-paper'],'0');
+});
+test('pausing idle does not strand a fixed character over later page sections',async()=>{
+ setup({continuous:true});const {c,movie,layer}=await mount();c.update({paused:true});await settle();const held=movie.currentTime;globalThis.scrollY=772;c.update({paused:true});await settle();c.update({paused:true});await settle();
+ assert.equal(movie.currentTime,held,'disabled motion must not keep seeking the ride');assert.equal(movie.paused,true);assert.equal(layer.style.position,'absolute');assert.equal(layer.hidden,true,'paused figure leaves the viewport with its document section');
+ c.update({paused:false});await settle();assert.equal(movie.currentTime,13,'resuming catches up to the current scroll position');
+});
+
+test('a browser exposing rVFC without delivering callbacks still finishes intro and scrubs both ways',async()=>{
+ setup({continuous:true});
+ const create=document.createElement;document.createElement=tag=>{const el=create(tag);if(tag==='video')el.requestVideoFrameCallback=()=>1;return el};
+ const {c,movie,layer}=await mount({disabled:false});
+ movie.advance(5.04);c.update();await settle();assert.equal(c.state.phase,'idle');
+ globalThis.scrollY=386;c.update();await settle();c.update();
+ assert.ok(c.state.displayedTime>9.5);assert.equal(c.state.displayedProgress,.5);assert.equal(layer.style.visibility,'visible');
+ globalThis.scrollY=772;c.update();await settle();c.update();assert.equal(c.state.displayedProgress,1);
+ globalThis.scrollY=386;c.update();await settle();c.update();assert.equal(c.state.displayedProgress,.5);
+ globalThis.scrollY=0;c.update();await settle();c.update();await settle();assert.equal(c.state.phase,'idle');
+});
+
+test('a stalled decoder cannot pin an opening vortex over later page sections',async()=>{
+ setup({continuous:true});const {c,movie,layer}=await mount({disabled:false});
+ movie.advance(1);c.update();globalThis.scrollY=5000;c.update();
+ assert.equal(layer.style.visibility,'hidden');
+ await settle();c.update();assert.equal(layer.hidden,true);assert.equal(c.active,false);
+});
+
+
+test('default audible intro falls back to muted on autoplay denial without skipping or rewinding',async()=>{
+ setup({continuous:true});const create=document.createElement;
+ document.createElement=tag=>{const el=create(tag);if(tag==='video'){const play=el.play.bind(el);el.play=()=>{const result=play();return el.muted?result:Promise.reject(new Error('NotAllowedError'))}}return el};
+ const {c,movie}=await mount({disabled:false,autoplaySound:true});await settle();
+ assert.equal(movie.plays[0].muted,false);assert.equal(movie.plays.at(-1).muted,true);
+ assert.equal(c.state.phase,'intro');assert.equal(movie.paused,false);
+ movie.advance(2.25);await settle();
+ // The next actual gesture is allowed, and starts at the displayed timestamp.
+ movie.play=Element.prototype.play;
+ for(const f of handlers.pointerdown)f({target:{closest:()=>null}});
+ assert.equal(movie.muted,false);assert.equal(movie.currentTime,2.25);c.finish();
+});
+test('explicit intro mute survives later page taps',async()=>{
+ setup();const {c,movie}=await mount({disabled:false,autoplaySound:true});
+ assert.equal(movie.plays[0].muted,false);mute.onclick();
+ for(const f of handlers.pointerdown)f({target:{closest:()=>null}});
+ assert.equal(movie.muted,true);c.finish();
+});
+test('autoplay denial keeps the sound preference ON; only the visitor switches it OFF',async()=>{
+ setup();const create=document.createElement;
+ document.createElement=tag=>{const el=create(tag);if(tag==='video'){const play=el.play.bind(el);el.play=()=>el.muted?play():Promise.reject(new Error('NotAllowedError'))}return el};
+ const {c,movie,layer}=await mount({disabled:false,autoplaySound:true});await settle();
+ const toggle=body.children.find(el=>el.className==='intro-audio-hint');
+ assert.equal(toggle.getAttribute('aria-pressed'),'true');assert.equal(toggle.dataset.pending,'true');assert.equal(layer.dataset.audioState,'blocked');
+ toggle.onclick();assert.equal(toggle.getAttribute('aria-pressed'),'false');assert.equal(layer.dataset.audioState,'muted');
+ movie.play=Element.prototype.play;
+ for(const f of handlers.click)f({target:{closest:()=>null}});
+ assert.equal(movie.muted,true);
+ toggle.onclick();assert.equal(movie.muted,false);assert.equal(toggle.getAttribute('aria-pressed'),'true');c.finish();
+});
+test('default intro sound yields to playing radio and the admin sound switch',async()=>{
+ setup();let focuses=0;let x=await mount({disabled:false,autoplaySound:true,isAudioPlaying:()=>true,onAudioStart:()=>focuses++});
+ assert.equal(x.movie.muted,true);primary.onclick();assert.equal(focuses,0);x.c.finish();
+ setup();globalThis.window={vmesteSettings:{sound:false}};
+ try{x=await mount({disabled:false,autoplaySound:true});assert.equal(x.movie.muted,true);x.c.finish()}finally{delete globalThis.window}
+});
+
+test('native-resolution scene keeps the same pixels and aperture across intro, idle and scroll capture',async()=>{
+ setup({continuous:true});const fetchMeta=fetch;
+ globalThis.fetch=async()=>{const r=await fetchMeta(),m=await r.json();for(const v of Object.values(m))v.musicRegions=[{name:'vinyl',box:[.69,.025,.98,.29]}];return{ok:true,json:async()=>m}};
+ const create=document.createElement;
+ document.createElement=tag=>{const el=create(tag);if(tag==='video'){el.videoWidth=1440;el.videoHeight=2560}if(tag==='canvas'){el.calls=[];el.getContext=()=>({drawImage(...args){el.calls.push(args)},clearRect(){}})}return el};
+ const {c,movie,layer}=await mount({disabled:false});
+ movie.advance(4.999);c.update();const before={...layer.style};
+ movie.advance(5.001);c.update();await settle();movie.advance(5.04);c.update();
+ const canvas=layer.children.find(e=>e.className==='film-presented-frame');
+ assert.equal(c.state.phase,'idle');assert.equal(canvas.width,1440);assert.equal(canvas.height,2560);
+ assert(canvas.calls.length>1);assert(canvas.calls.every(([source,x,y,w,h])=>source===movie&&x===0&&y===0&&w===1440&&h===2560),'no still-image replacement or per-object refit at the seam');
+ assert(Math.abs(parseFloat(before.width)-parseFloat(layer.style.width))<.01);
+ assert(Math.abs(parseFloat(before.top)-parseFloat(layer.style.top))<.01);
+ const props=body.children.find(e=>e.className==='film-hero-props');
+ assert(props.calls.length>0);assert(props.calls.every(([source])=>source===canvas),'scroll decorations must come from the exact visible native frame');
+ globalThis.scrollY=60;c.update();await settle();assert.equal(c.state.phase,'scroll');assert.equal(layer.children.find(e=>e.className==='film-presented-frame'),canvas);
+ c.finish();
+});
+
+test('audible opening is the initial preference and touch release or keyboard can unlock a browser block',async()=>{
+ for(const event of ['pointerup','keydown','click']){
+  setup();const create=document.createElement;let initiallyMuted;
+  document.createElement=tag=>{const el=create(tag);if(tag==='video'){el.load=function(){initiallyMuted=this.muted;Element.prototype.load.call(this)};el.play=function(){this.plays.push({muted:this.muted,time:this.currentTime});this.paused=false;return this.muted?Promise.resolve():Promise.reject(new Error('NotAllowedError'))}}return el};
+  const {c,movie,layer}=await mount({disabled:false,autoplaySound:true});await settle();
+  assert.equal(initiallyMuted,false);assert.equal(movie.defaultMuted,false);assert.equal(layer.dataset.audioState,'blocked');
+  movie.advance(2.5);movie.play=Element.prototype.play;
+  for(const f of handlers[event])f({type:event,key:' ',target:{closest:()=>null}});
+  assert.equal(movie.muted,false);assert.equal(movie.currentTime,2.5);assert.equal(layer.dataset.audioState,'playing');
+  mute.onclick();for(const f of handlers[event])f({type:event,key:' ',target:{closest:()=>null}});
+  assert.equal(movie.muted,true);assert.equal(layer.dataset.audioState,'muted');c.finish();
+ }
+});
+
+test('a delayed autoplay rejection cannot mute a successful visitor sound activation',async()=>{
+ setup();const create=document.createElement;let rejectAutoplay;
+ document.createElement=tag=>{const el=create(tag);if(tag==='video')el.play=function(){this.paused=false;return new Promise((resolve,reject)=>{rejectAutoplay=reject})};return el};
+ const {c,movie,layer}=await mount({disabled:false,autoplaySound:true});movie.play=Element.prototype.play;
+ primary.onclick();rejectAutoplay(new Error('NotAllowedError'));await settle();
+ assert.equal(movie.muted,false);assert.equal(layer.dataset.audioState,'playing');c.finish();
+});
+
+test('replaying from idle clears the previous frame clock instead of immediately finishing the new intro',async()=>{
+ setup({continuous:true});const {c,movie}=await mount({disabled:false,autoplaySound:true});
+ movie.advance(5.04);c.update();await settle();assert.equal(c.state.phase,'idle');
+ movie.advance(7.5);c.update();c.start();c.update();
+ assert.equal(c.state.phase,'intro');assert.equal(c.state.displayedTime,0);
+ await settle();movie.advance(.1);c.update();assert.equal(c.state.phase,'intro');
+ assert.equal(c.state.displayedTime,.1);assert.equal(movie.muted,false);c.finish();
+});
+
+test('scroll while manifest is pending cancels the curtain immediately and does not restart intro on return',async()=>{
+ setup();let resolveManifest;globalThis.fetch=()=>new Promise(r=>resolveManifest=r);
+ const pending=mount({disabled:false});await settle();
+ // The controller is installed synchronously, but manifest remains pending.
+ const {c}=await pending;globalThis.scrollY=160;c.update();
+ assert.equal(body.classList.has('film-loading'),false);assert.equal(header.inert,false);
+ globalThis.scrollY=0;c.update();
+ resolveManifest({ok:true,json:async()=>({portrait:{file:'p.mp4',poster:'p.png',entry:'first.png',fps:24,join:5,end:10}})});
+ await settle();await settle();c.update();assert.notEqual(c.state.phase,'intro');c.finish();
+});
+
+test('early scroll captures hero decorations before seeking the rider into the next block',async()=>{
+ setup({continuous:true});const fetch=globalThis.fetch;globalThis.fetch=async()=>{const r=await fetch();const m=await r.json();m.portrait.musicRegions=[{box:[0,0,.3,.3]}];return{ok:true,json:async()=>m}};
+ const create=document.createElement;document.createElement=tag=>{const e=create(tag);if(tag==='video'){e.videoWidth=1440;e.videoHeight=2560}if(tag==='canvas')e.getContext=()=>({drawImage(){},clearRect(){}});return e};
+ const {c,movie,layer}=await mount({disabled:false});movie.advance(1.2);c.update();globalThis.scrollY=386;c.update();
+ assert.equal(header.inert,false,'page must be usable while the scene seeks');
+ for(let i=0;i<5;i++){await settle();c.update()}
+ const props=body.children.find(e=>e.className==='film-hero-props');assert(props,'separate document decorations must exist even with no idle frame before scroll');
+ assert.equal(props.hidden,false);assert.equal(c.state.phase,'scroll');assert.equal(layer.style.visibility,'visible');
+ globalThis.scrollY=0;for(let i=0;i<5;i++){c.update();await settle()};assert.equal(c.state.phase,'idle');assert.equal(props.hidden,true);c.finish();
 });

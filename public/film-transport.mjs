@@ -4,7 +4,7 @@ export const clamp01=x=>Math.min(1,Math.max(0,Number.isFinite(x)?x:0));
 // positioned while the film owns the scene, so use document-space rectangles.
 export function sceneGeometry({hero,prize,landing,width,mobile,viewportHeight,scroll=0}){
  const h=hero.getBoundingClientRect(),p=prize.getBoundingClientRect();
- const result={mobile,width,heroTop:h.top+scroll,heroHeight:h.height,prizeTop:p.top+scroll};
+ const result={mobile,width,heroLeft:h.left??0,heroWidth:h.width??width,heroTop:h.top+scroll,heroHeight:h.height,prizeTop:p.top+scroll};
  if(viewportHeight)result.viewportHeight=viewportHeight;
  if(landing){const a=landing.getBoundingClientRect();result.landing={left:a.left,top:a.top+scroll,width:a.width,height:a.height}}
  return result;
@@ -58,9 +58,9 @@ export function riderWidthAt(progress,track){
  for(let i=1;i<track.length;i++){const[a,wa]=track[i-1],[b,wb]=track[i];if(progress<=b)return wa+(wb-wa)*(progress-a)/(b-a)}
  return track.at(-1)[1];
 }
-export function worldRect({width,heroHeight,heroTop,prizeTop,scroll,mobile,landing,viewportHeight,poseProgress},meta={}){
- const ratio=mobile?9/16:16/9,w=Math.min(width,heroHeight*ratio),h=w/ratio;
- const start={x:(width-w)/2,y:heroTop+(heroHeight-h)/2,w,h};
+export function worldRect({width,heroLeft=0,heroWidth=width,heroHeight,heroTop,prizeTop,scroll,mobile,landing,viewportHeight,poseProgress},meta={}){
+ const ratio=mobile?9/16:16/9,w=Math.min(heroWidth,heroHeight*ratio),h=w/ratio;
+ const start={x:heroLeft+(heroWidth-w)/2,y:heroTop+(heroHeight-h)/2,w,h};
  if(!landing||!meta.landingBounds)return {...start,y:start.y-Math.max(0,scroll-prizeTop)};
  // Fit the actual last-frame silhouette into a measured slot in the heading
  // grid. The white movie canvas can be larger; the rider remains in its slot.
@@ -75,7 +75,10 @@ export function worldRect({width,heroHeight,heroTop,prizeTop,scroll,mobile,landi
  const end={w:endW,h:endH,x:landing.left+(landing.width-(x1-x0)*endW)/2-x0*endW,
   y:landing.top+landing.height-y1*endH};
  const p=clamp01(poseProgress??scroll/Math.max(1,prizeTop)),t=p*p*(3-2*p);
- const result={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t-scroll*t,
+ // Interpolate in document coordinates, then subtract the presented scroll
+ // exactly once. Blending that subtraction introduced a second downward
+ // movement and pushed the rider through the prize copy halfway down.
+ const result={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t-scroll,
   w:start.w+(end.w-start.w)*t,h:start.h+(end.h-start.h)*t};
  if(track?.length){
   const q=clamp01((p-track[0][0])/Math.max(.001,1-track[0][0]));
@@ -111,8 +114,10 @@ export function scenePlacement(g,meta,{showingOpening=false,settle=0,progress=0,
  if(showingOpening)return {rect:openingRect(g,settle),documentAnchored:false};
  const boundary=Math.max(1,g.prizeTop),presented=clamp01(displayedProgress);
  const documentAnchored=progress>=1||presented>=1;
+ // Pose follows decoding; document motion follows the actual scroll position.
+ // Subtracting the old pose's scroll put a delayed rider above the hero on reverse.
  const rect=worldRect({...g,scroll:presented*boundary,poseProgress:presented},meta);
- if(documentAnchored)rect.y+=boundary;
+ rect.y+=presented*boundary-(documentAnchored?0:scroll);
  return {rect,documentAnchored};
 }
 export class ScrollFilmTransport {
@@ -123,6 +128,13 @@ export class ScrollFilmTransport {
   video.addEventListener('error',()=>{this.inFlight=false;this.onError(video.error)});
  }
  seek(time){this.target=Math.max(0,time);this.video.pause();this.flush()}
+ sync(){
+  // Some embedded/WebKit views complete a seek without delivering seeked
+  // after a background/foreground transition. Native seeking=false is enough
+  // to release the queue and submit its latest target on the next scroll.
+  if(this.inFlight&&!this.video.seeking&&this.video.readyState>=2){this.inFlight=false;this.onDecoded({time:this.video.currentTime})}
+  this.flush();
+ }
  flush(){
   const v=this.video;if(this.target===null||v.readyState<2||this.inFlight||v.seeking)return;
   if(Math.abs(v.currentTime-this.target)<.45/this.fps)return;
