@@ -1,5 +1,6 @@
 import {portalRoute,extendedReport,PORTAL_DEFAULTS,BLOCKS} from './portal.mjs';
 import {RUNNER_DEFAULTS,validateSettings as validRunner} from './runner-settings.mjs';
+import {MediaUploadError,uploadMedia} from './media-upload.mjs';
 // BEGIN GENERATED MINUTE SCHEMA
 const BALANCE_FIELDS={
  speed1:['Начальная скорость, длин шкалы/сек',.4,.2,.7,.01],speed2:['Средняя скорость',.48,.2,.85,.01],speed3:['Финальная скорость',.56,.2,1,.01],
@@ -154,10 +155,7 @@ async function route(req,env){
  }
  if(path==='/api/admin/media'&&method==='POST'){
  requireValue(env.BUCKET,'Хранилище файлов пока недоступно.',503);
- const type=req.headers.get('Content-Type'),ext={'audio/mpeg':'mp3','audio/mp4':'m4a','image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'}[type];requireValue(ext,'Поддерживаются MP3, M4A, JPG, PNG, WebP и PDF.',415);
- const max=20*1024*1024;requireValue(Number(req.headers.get('Content-Length')||0)<=max,'Файл больше 20 МБ.',413);
- const reader=req.body.getReader(),chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();throw new Problem(413,'Файл больше 20 МБ.')}chunks.push(value)}requireValue(size>0,'Пустой файл.');
- const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}const key=crypto.randomUUID()+'.'+ext;await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:type}});return json({url:'/media/'+key},201)
+ return json({url:await uploadMedia(req,env.BUCKET)},201)
  }
  if(path==='/api/admin/chat-access' &&method==='GET'){const v=await current(db);return json({owner:admin,chatOpen:v.settings.chatOpen,moderated:v.settings.moderated})}
  if(path==='/api/admin/moderators'){
@@ -205,4 +203,4 @@ async function route(req,env){
  if(method==='GET'&&path==='/api/admin/report')return json(await report(db,u.searchParams.get('from')||'',u.searchParams.get('to')||''));
  return json({error:'Страница не найдена.'},404)
 }
-export default{async fetch(request,env){try{return await route(request,env)}catch(e){if(!(e instanceof Problem))console.error('radio-api',new URL(request.url).pathname,e.message);return json({error:e instanceof Problem?e.message:'Не удалось получить данные. Повторите попытку.'},e.status||500)}}};
+export default{async fetch(request,env){try{return await route(request,env)}catch(e){const expected=e instanceof Problem||e instanceof MediaUploadError;if(!expected)console.error('radio-api',new URL(request.url).pathname,e.message);return json({error:expected?e.message:'Не удалось получить данные. Повторите попытку.'},e.status||500)}}};

@@ -5,6 +5,7 @@ import {resolve,extname,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Readable} from 'node:stream';
 import {localBucket} from './media-bucket.mjs';
+import {MAX_MEDIA_UPLOAD_BYTES} from './media-upload.mjs';
 import {pipeline} from 'node:stream/promises';
 import {openDatabase} from './database.mjs';
 import {authenticate} from './auth.mjs';
@@ -22,7 +23,10 @@ export async function createApplication(options={}){
  const passwordOnly=options.passwordOnly??options.ownerPasswordOnly??passwordLoginEnabled();
  const passwordLogin=passwordOnly?createPasswordLogin({origin,admin,accounts}):null;
  await mkdir(dirname(resolve(filename)),{recursive:true});
- const bucket=localBucket(resolve(dirname(filename),'media'));
+ const bucket=localBucket(resolve(dirname(filename),'media'),{
+  maxBytes:process.env.MEDIA_STORAGE_MAX_BYTES,
+  minFreeBytes:process.env.MEDIA_STORAGE_MIN_FREE_BYTES,
+ });
  const db=openDatabase(filename),attempts=new Map(),authCache=new Map();
  const server=createServer(async(req,res)=>{
  try{
@@ -75,7 +79,7 @@ export async function createApplication(options={}){
   }
   if(url.pathname==='/healthz'){await db.prepare('SELECT count(*) n FROM radio_settings').first();res.setHeader('Content-Type','application/json');res.end('{"ok":true}');return}
   if(['/api/','/media/','/chatmedia/'].some(prefix=>url.pathname.startsWith(prefix))){
-   const maxBytes=url.pathname==='/api/admin/media'?20*1024*1024:url.pathname==='/api/chat/image'?4*1024*1024:400000;
+   const maxBytes=url.pathname==='/api/admin/media'?MAX_MEDIA_UPLOAD_BYTES:url.pathname==='/api/chat/image'?4*1024*1024:400000;
    let size=0;const body=[];
    for await(const chunk of req){size+=chunk.length;if(size>maxBytes){res.writeHead(413);res.end();return}body.push(chunk)}
    const abort=new AbortController();res.once('close',()=>abort.abort());

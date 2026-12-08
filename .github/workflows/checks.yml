@@ -18,9 +18,9 @@ jobs:
           git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - name: Run tests on Node.js 24
-        run: docker run --rm -v "$PWD:/app" -w /app node:24-bookworm-slim npm test
       - run: docker build -t vmeste-radio:test .
+      - name: Run tests on Node.js 24 with FFmpeg
+        run: docker run --rm --network none -v "$PWD:/app:ro" -w /app vmeste-radio:test npm test
       - name: Verify container API
         run: |
           docker run -d --name radio-check -e RADIO_ADMIN_EMAIL=test@example.invalid -p 127.0.0.1:18174:8080 vmeste-radio:test
