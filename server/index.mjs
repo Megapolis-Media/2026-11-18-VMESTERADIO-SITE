@@ -1,10 +1,11 @@
 import {createServer} from 'node:http';
 import {createReadStream} from 'node:fs';
-import {mkdir,stat} from 'node:fs/promises';
+import {mkdir,stat,readFile} from 'node:fs/promises';
 import {resolve,extname,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Readable} from 'node:stream';
 import {localBucket} from './media-bucket.mjs';
+import {MAX_MEDIA_UPLOAD_BYTES} from './media-upload.mjs';
 import {pipeline} from 'node:stream/promises';
 import {openDatabase} from './database.mjs';
 import {authenticate} from './auth.mjs';
@@ -22,7 +23,10 @@ export async function createApplication(options={}){
  const passwordOnly=options.passwordOnly??options.ownerPasswordOnly??passwordLoginEnabled();
  const passwordLogin=passwordOnly?createPasswordLogin({origin,admin,accounts}):null;
  await mkdir(dirname(resolve(filename)),{recursive:true});
- const bucket=localBucket(resolve(dirname(filename),'media'));
+ const bucket=localBucket(resolve(dirname(filename),'media'),{
+  maxBytes:process.env.MEDIA_STORAGE_MAX_BYTES,
+  minFreeBytes:process.env.MEDIA_STORAGE_MIN_FREE_BYTES,
+ });
  const db=openDatabase(filename),attempts=new Map(),authCache=new Map();
  const server=createServer(async(req,res)=>{
  try{
@@ -75,7 +79,7 @@ export async function createApplication(options={}){
   }
   if(url.pathname==='/healthz'){await db.prepare('SELECT count(*) n FROM radio_settings').first();res.setHeader('Content-Type','application/json');res.end('{"ok":true}');return}
   if(['/api/','/media/','/chatmedia/'].some(prefix=>url.pathname.startsWith(prefix))){
-   const maxBytes=url.pathname==='/api/admin/media'?20*1024*1024:url.pathname==='/api/chat/image'?4*1024*1024:400000;
+   const maxBytes=url.pathname==='/api/admin/media'?MAX_MEDIA_UPLOAD_BYTES:url.pathname==='/api/chat/image'?4*1024*1024:400000;
    let size=0;const body=[];
    for await(const chunk of req){size+=chunk.length;if(size>maxBytes){res.writeHead(413);res.end();return}body.push(chunk)}
    const abort=new AbortController();res.once('close',()=>abort.abort());
@@ -90,6 +94,12 @@ export async function createApplication(options={}){
   let info;try{info=await stat(path);if(info.isDirectory()){path=resolve(path,'index.html');info=await stat(path)}}catch{res.writeHead(404);res.end();return}
   if(!info.isFile()){res.writeHead(404);res.end();return}
   res.setHeader('Content-Type',types[extname(path)]||'application/octet-stream');
+  if(/^legal\/(rules|consent|privacy)\.docx$/i.test(path.slice(root.length+1))){res.writeHead(404);res.end();return}
+  if(/^legal\/(rules|consent|privacy)\.html$/i.test(path.slice(root.length+1))){
+   const original=await readFile(path,'utf8');
+   const html=original.replace(/<nav>[\s\S]*?<\/nav>/i,'<nav><a href="/#prize" aria-label="Назад к розыгрышу">← Назад</a></nav>');
+   res.setHeader('Cache-Control','no-cache');res.end(req.method==='HEAD'?undefined:html);return
+  }
   res.setHeader('Accept-Ranges','bytes');
   res.setHeader('Cache-Control',adminPath?'no-store':extname(path)==='.html'?'no-cache':'public, max-age=0, must-revalidate');
   const tag='"'+info.size.toString(16)+'-'+Math.floor(info.mtimeMs).toString(16)+'"';

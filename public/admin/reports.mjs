@@ -1,4 +1,4 @@
-function portalTables(r){const mode=x=>x==='radio'?'Радиопрогулка':'Заезд на время',blocks={hero:'Главный экран',prize:'Розыгрыш',guests:'Программа',chat:'Чат',leaders:'Руководители',requests:'Заказ песни',stars:'Звёзды',quiz:'Тест',game:'Игра',footer:'Подвал'};return [
+function portalTables(r){const mode=x=>x==='radio'?'Радиопрогулка':'Заезд на время',blocks={hero:'Главный экран',archive:'Аудиоархив',prize:'Розыгрыш',guests:'Программа',chat:'Чат',leaders:'Руководители',requests:'Заказ песни',stars:'Звёзды',quiz:'Тест',game:'Игра',footer:'Подвал'};return [
 {name:'Заявки',title:'Заявки и музыкальные пожелания',headers:['Форма','Получено','Обработано'],rows:(r.submissions||[]).map(x=>[x.kind==='prize'?'Розыгрыш':'Заказ песни',x.count,x.done])},
 {name:'Блоки',title:'Вовлечённость по блокам',headers:['Блок','Посетители','Просмотры','Действия','Время, с'],rows:(r.blocks||[]).map(b=>[blocks[b.block]||b.block,b.visitors,b.views,b.clicks,b.seconds])},
 {name:'Снежный спуск',title:'Снежный спуск · два режима',headers:['Режим','Игроки','Заезды','Завершено','Время, с','Рекорд'],rows:(r.runs||[]).map(g=>[mode(g.mode),g.players,g.runs,g.finished,g.seconds,g.bestScore])},
@@ -89,8 +89,6 @@ function workbookStyles() {
 }
 
 async function workbookReport(report) {
-  const {default: Zip} = await import('./report-zip.mjs');
-  const zip = new Zip();
   const sheets = [
     {name:'Сводка',title:'Вместе Радио · Сводка',subtitle:period(report),headers:['Показатель','Значение'],
       rows:metrics.map(([key,label])=>[label,safeNumber(report.totals[key])]),widths:[40,25]},
@@ -100,6 +98,11 @@ async function workbookReport(report) {
       rows:report.games.map(game=>[gameName(game.game),...gameMetrics.map(([key])=>safeNumber(game[key]))]),widths:[30,24,24,24,17]}
   ];
   sheets.push(...portalTables(report).map(t=>({name:t.name,title:t.title,subtitle:period(report),headers:t.headers,rows:t.rows,widths:t.headers.map((_,i)=>i?23:32)})));
+  return workbookSheets(sheets);
+}
+export async function workbookSheets(sheets){
+  const {default: Zip} = await import('./report-zip.mjs');
+  const zip = new Zip();
   const relation = (id,type,target) => '<Relationship Id="rId'+id+'" Type="'+relationshipNS+'/'+type+'" Target="'+target+'"/>';
   const relationships = body => xmlHeader+'<Relationships xmlns="'+packageNS+'/relationships">'+body+'</Relationships>';
   const override = (path,type) => '<Override PartName="/'+path+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+type+'+xml"/>';

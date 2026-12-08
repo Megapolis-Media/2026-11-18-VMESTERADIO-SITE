@@ -1,5 +1,6 @@
 import {portalRoute,extendedReport,PORTAL_DEFAULTS,BLOCKS} from './portal.mjs';
 import {RUNNER_DEFAULTS,validateSettings as validRunner} from './runner-settings.mjs';
+import {MediaUploadError,uploadMedia} from './media-upload.mjs';
 // BEGIN GENERATED MINUTE SCHEMA
 const BALANCE_FIELDS={
  speed1:['Начальная скорость, длин шкалы/сек',.4,.2,.7,.01],speed2:['Средняя скорость',.48,.2,.85,.01],speed3:['Финальная скорость',.56,.2,1,.01],
@@ -17,7 +18,7 @@ const blocks=['prize','guests','chat','leaders','requests','stars','quiz','game'
 const sectionDefault=()=>({source:'stream',visible:[...blocks]});
 export const defaults={
  editor:{"version": 1, "programmeRevision": 1, "guests": [{"time": "10:30 МСК", "name": "Инна Коротенина", "role": "Старший директор по качеству", "topic": "Об итогах работы с качеством продукции", "photo": "/guests/korotenina.webp"}, {"time": "11:30 МСК", "name": "Павел Розничев", "role": "Директор Корпоративного университета", "topic": "О самых значимых событиях и проектах КУ в 2026 году", "photo": "/guests/roznichev.webp"}, {"time": "12:30 МСК", "name": "Дарья Сапова", "role": "Старший специалист по развитию производства", "topic": "О соревнованиях и проектах для ПБО", "photo": "/guests/sapova.webp"}, {"time": "13:30 МСК", "name": "Анна Кустарёва", "role": "Директор Семейного Дома в Москве Благотворительного фонда «Семья Вместе»", "topic": "Об открытии Семейного Дома в Москве", "photo": "/guests/kustareva.webp"}, {"time": "14:30 МСК", "name": "Мария Жаворонкова", "role": "Менеджер по маркетингу (Новое Меню и инновации)", "topic": "О новинках в меню", "photo": "/guests/zhavoronkova.webp"}, {"time": "15:30 МСК", "name": "Юлия Осина", "role": "Менеджер по производству", "topic": "Об открытии 1000-го ПБО в Ярославле", "photo": "/guests/osina.webp"}], "leaders": [{"name": "Александр Николаевич Говор", "role": "Основатель «Вкусно — и точка»", "photo": "/assets/figma-dec3/b1295.webp", "audio": "/assets/content/govor.mp3", "duration": 28.476675}, {"name": "Олег Пароев", "role": "Генеральный директор", "photo": "/assets/figma-dec3/31b11.webp", "audio": "/assets/content/paroev.mp3", "duration": 38.172875}], "stars": [], "documents": {"rules": "/legal/rules.html", "consent": "/legal/consent.html", "policy": "/legal/privacy.html"}, "footerVisible": true, "footerText": "*Выходя в прямой эфир, отправляя сообщения в мессенджеры Telegram и MAX и/или в чат, вы свободно и своей волей даёте компаниям ООО «Cистема ПБО» (г.Москва, Валовая улица, д. 26), ООО «Технологии - и точка» (115054, г. Москва, ул. Валовая, д. 26),  ООО «ДВРП» (г. Владивосток, Океанский проспект, дом 17, этаж 11, помещение № Т 1/1), ООО «Развитие РОСТ» (111024, г. Москва, ул. Душинская, д. 7, стр. 1), ООО «Кавказ и точка» (ООО «КИТ»), ИНН 0700015813, ОГРН 1240700001805, адрес места нахождения и почтовый адрес 360003, Кабардино-Балкарская Республика, город Нальчик, улица Кирова, дом 1д, этаж 4 помещение 410, ООО «Региональная сеть предприятий питания» (ООО «СПП»), ИНН 7703406825, ОГРН 1167746195011, адрес места нахождения и почтовый адрес: 123112, г. Москва, Пресненская набережная, д.12, ООО «Мегаполис Медиа» (г. Москва, Старопименовский пер., д.8), ООО «Селектел» (196006, г. Санкт-Петербург, ул. Цветочная, д. 21, лит. А) согласие на обработку (сбор, запись, систематизацию, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передачу (предоставление, доступ), обезличивание, блокирование, удаление, уничтожение) персональных данных, указанных в вашем сообщении ( в т.ч. ФИО, сведений о месте работы и должности) в целях участия в акции «Вместе радио». Данное согласие действует до 31 декабря 2026 года и может быть отозвано вами посредством обращения к своему работодателю."},
- forms:{prizeOpen:false,requestsOpen:false},runner:structuredClone(RUNNER_DEFAULTS),portal:{...PORTAL_DEFAULTS},arcade:{...BALANCE},mode:'auto',start:'2026-12-16T10:00:00+03:00',end:'2026-12-16T16:00:00+03:00',
+ forms:{prizeOpen:true,requestsOpen:true},runner:structuredClone(RUNNER_DEFAULTS),portal:{...PORTAL_DEFAULTS},arcade:{...BALANCE},mode:'before',start:'2026-12-16T10:00:00+03:00',end:'2026-12-16T16:00:00+03:00',
  stream:'https://m24m128.hostingradio.ru:8074/vkusnoitochkam24m128.mp3',
  profiles:Object.fromEntries(phases.map(p=>[p,sectionDefault()])),
  animation:true,sound:true,skipIntro:false,lite:false,moderated:true,chatOpen:true,counter:'',copy:{}
@@ -44,13 +45,13 @@ export function upgrade(value){
   editor.programmeRevision=1;
   value={...value,editor};
  }
- if(value.editor?.version===1)return {...value,forms:{prizeOpen:false,requestsOpen:false,...value.forms},runner:value.runner?{...value.runner,text:{...RUNNER_DEFAULTS.text,...value.runner.text}}:structuredClone(RUNNER_DEFAULTS),portal:{...PORTAL_DEFAULTS,...value.portal}};
+ if(value.editor?.version===1)return {...value,forms:{prizeOpen:true,requestsOpen:true,...value.forms},runner:value.runner?{...value.runner,text:{...RUNNER_DEFAULTS.text,...value.runner.text}}:structuredClone(RUNNER_DEFAULTS),portal:{...PORTAL_DEFAULTS,...value.portal}};
  const s=structuredClone(value);s.editor=structuredClone(defaults.editor);s.mode='before';s.chatOpen=false;s.moderated=true;
  for(const p of phases){s.profiles[p].source='off';s.profiles[p].visible=s.profiles[p].visible.filter(b=>!['guests','chat','stars'].includes(b))}
- return {...s,forms:{prizeOpen:false,requestsOpen:false},runner:structuredClone(RUNNER_DEFAULTS),portal:{...PORTAL_DEFAULTS}};
+ return {...s,forms:{prizeOpen:true,requestsOpen:true},runner:structuredClone(RUNNER_DEFAULTS),portal:{...PORTAL_DEFAULTS}};
 }
 const mediaURL=v=>typeof v==='string'&&v.length<=2000&&(!v||/^\/(?!\/)[a-zA-Z0-9_./%-]+$/.test(v)||/^https:\/\//.test(v)&&(()=>{try{const u=new URL(v);return !u.username&&!u.password}catch{return false}})());
-export function validEditor(e){return e&&e.version===1&&typeof e.footerVisible==='boolean'&&typeof e.footerText==='string'&&e.footerText.length<=16000&&['rules','consent','policy'].every(k=>mediaURL(e.documents?.[k]))&&['guests','leaders','stars'].every(k=>Array.isArray(e[k])&&e[k].length<=50&&e[k].every(p=>p&&['name','role','topic','time'].every(f=>p[f]===undefined||typeof p[f]==='string'&&p[f].length<=1000)&&['photo','audio'].every(f=>p[f]===undefined||mediaURL(p[f]))&&(p.duration===undefined||Number.isFinite(p.duration)&&p.duration>=0&&p.duration<7200)))}
+export function validEditor(e){return e&&e.version===1&&typeof e.footerVisible==='boolean'&&typeof e.footerText==='string'&&e.footerText.length<=16000&&['rules','consent','policy'].every(k=>mediaURL(e.documents?.[k]))&&Array.isArray(e.archive??[])&&(e.archive??[]).length<=100&&(e.archive??[]).every(r=>typeof r.name==='string'&&r.name.trim()&&r.name.length<=200&&r.audio&&mediaURL(r.audio))&&['guests','leaders','stars'].every(k=>Array.isArray(e[k])&&e[k].length<=50&&e[k].every(p=>p&&['name','role','topic','time'].every(f=>p[f]===undefined||typeof p[f]==='string'&&p[f].length<=1000)&&['photo','audio'].every(f=>p[f]===undefined||mediaURL(p[f]))&&(p.duration===undefined||Number.isFinite(p.duration)&&p.duration>=0&&p.duration<7200)))}
 function state(value,revision){value=upgrade(value);const active=phase(value);return {settings:value,revision,active,source:value.profiles[active].source}}
 async function current(db){const row=await db.prepare('SELECT revision,value FROM radio_settings WHERE id=1').first();return row?state(JSON.parse(row.value),row.revision):state(structuredClone(defaults),0)}
 function validate(s){
@@ -61,10 +62,10 @@ function validate(s){
  let url;try{url=new URL(s.stream)}catch{}requireValue(url?.protocol==='https:'&&!url.username&&!url.password&&s.stream.length<2000,'Укажите HTTPS-ссылку на поток.');
  for(const key of ['animation','sound','skipIntro','lite','chatOpen','moderated'])requireValue(typeof s[key]==='boolean','Недопустимый переключатель.');
  requireValue(typeof s.counter==='string'&&/^(|[1-9]\d{0,11})$/.test(s.counter),'Введите числовой номер счётчика.');
- for(const p of phases){const pf=s.profiles?.[p];requireValue(pf&&sources.includes(pf.source)&&Array.isArray(pf.visible)&&pf.visible.length<=blocks.length&&pf.visible.every(b=>blocks.includes(b)),'Проверьте настройки блоков и радио.')}
+ for(const p of phases){const pf=s.profiles?.[p];requireValue(pf&&sources.includes(pf.source)&&Array.isArray(pf.visible)&&pf.visible.length<=blocks.length+1&&pf.visible.every(b=>blocks.includes(b)||b==='archive'),'Проверьте настройки блоков и радио.')}
  requireValue(s.copy&&typeof s.copy==='object'&&!Array.isArray(s.copy)&&Object.keys(s.copy).length<=1600&&Object.entries(s.copy).every(([k,v])=>/^[\w.:-]{1,200}$/.test(k)&&typeof v==='string'&&v.length<=16000),'Некорректный текст или слишком большой объём.');
  s.editor??=structuredClone(defaults.editor);requireValue(validEditor(s.editor),'Проверьте карточки, документы и ссылки на файлы.');
- s.forms??={prizeOpen:false,requestsOpen:false};requireValue(['prizeOpen','requestsOpen'].every(k=>typeof s.forms[k]==='boolean'),'Проверьте приём заявок.');if(s.forms.prizeOpen)requireValue(['rules','consent','policy'].every(k=>s.editor.documents[k]),'Добавьте правила, согласие и политику перед открытием розыгрыша.');
+ s.forms??={prizeOpen:true,requestsOpen:true};requireValue(['prizeOpen','requestsOpen'].every(k=>typeof s.forms[k]==='boolean'),'Проверьте приём заявок.');if(s.forms.prizeOpen)requireValue(['rules','consent','policy'].every(k=>s.editor.documents[k]),'Добавьте правила, согласие и политику перед открытием розыгрыша.');
  s.runner??=structuredClone(RUNNER_DEFAULTS);try{validRunner(s.runner)}catch(e){requireValue(false,e.message)}
  s.portal??={...PORTAL_DEFAULTS};requireValue(Object.keys(PORTAL_DEFAULTS).every(k=>typeof s.portal[k]==='boolean')&&(s.portal.timed||s.portal.radio),'Оставьте хотя бы один режим игры.');
  s.arcade??={...BALANCE};requireValue(validBalance(s.arcade),'Проверьте параметры игры.');
@@ -154,10 +155,7 @@ async function route(req,env){
  }
  if(path==='/api/admin/media'&&method==='POST'){
  requireValue(env.BUCKET,'Хранилище файлов пока недоступно.',503);
- const type=req.headers.get('Content-Type'),ext={'audio/mpeg':'mp3','audio/mp4':'m4a','image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'}[type];requireValue(ext,'Поддерживаются MP3, M4A, JPG, PNG, WebP и PDF.',415);
- const max=20*1024*1024;requireValue(Number(req.headers.get('Content-Length')||0)<=max,'Файл больше 20 МБ.',413);
- const reader=req.body.getReader(),chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();throw new Problem(413,'Файл больше 20 МБ.')}chunks.push(value)}requireValue(size>0,'Пустой файл.');
- const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}const key=crypto.randomUUID()+'.'+ext;await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:type}});return json({url:'/media/'+key},201)
+ return json({url:await uploadMedia(req,env.BUCKET)},201)
  }
  if(path==='/api/admin/chat-access' &&method==='GET'){const v=await current(db);return json({owner:admin,chatOpen:v.settings.chatOpen,moderated:v.settings.moderated})}
  if(path==='/api/admin/moderators'){
@@ -185,7 +183,7 @@ async function route(req,env){
  const author=v.author.trim(),body=v.body.trim();requireValue(author&&body&&author.length<=60&&body.length<=1000,'Имя — до 60, сообщение — до 1000 символов.');
  const prev=await db.prepare('SELECT status FROM radio_messages WHERE id=? AND browser=?').bind(v.id,v.browser).first();if(prev)return json(prev);
  const {settings:s,active}=await current(db);requireValue(s.chatOpen&&s.profiles[active].visible.includes('chat'),'Приём сообщений закрыт.',403);
- const image=v.image||'';requireValue(!image||typeof image==='string'&&/^\/chatmedia\/[a-f0-9-]+\.(jpg|png|webp)$/.test(image)&&await db.prepare('SELECT 1 FROM radio_chat_uploads WHERE id=? AND browser=?').bind(image.slice(11),v.browser).first(),'Изображение не найдено.');
+ const image='';requireValue(!v.image,'Чат принимает только текст.');
  const t=now(),status=s.moderated||image?'pending':'published';
  const ins=await db.prepare('INSERT OR IGNORE INTO radio_messages(id,browser,author,body,status,created,changed,image) SELECT ?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM radio_messages WHERE browser=? AND created>?)<5').bind(v.id,v.browser,author,body,status,t,t,image,v.browser,t-60).run();requireValue(ins.meta.changes===1,'Слишком много сообщений. Попробуйте через минуту.',429);return json({status},201)}
  if(method==='GET'&&path==='/api/admin/chat'){
@@ -205,4 +203,4 @@ async function route(req,env){
  if(method==='GET'&&path==='/api/admin/report')return json(await report(db,u.searchParams.get('from')||'',u.searchParams.get('to')||''));
  return json({error:'Страница не найдена.'},404)
 }
-export default{async fetch(request,env){try{return await route(request,env)}catch(e){if(!(e instanceof Problem))console.error('radio-api',new URL(request.url).pathname,e.message);return json({error:e instanceof Problem?e.message:'Не удалось получить данные. Повторите попытку.'},e.status||500)}}};
+export default{async fetch(request,env){try{return await route(request,env)}catch(e){const expected=e instanceof Problem||e instanceof MediaUploadError;if(!expected)console.error('radio-api',new URL(request.url).pathname,e.message);return json({error:expected?e.message:'Не удалось получить данные. Повторите попытку.'},e.status||500)}}};

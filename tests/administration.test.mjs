@@ -12,7 +12,7 @@ function fixture(){
 }
 
 test('automatic period boundaries are inclusive at start and exclusive at end',()=>{
- const s=structuredClone(defaults);assert.equal(phase(s,Date.parse(s.start)-1),'before');
+ const s={...structuredClone(defaults),mode:'auto'};assert.equal(phase(s,Date.parse(s.start)-1),'before');
  assert.equal(phase(s,Date.parse(s.start)),'live');assert.equal(phase(s,Date.parse(s.end)),'after');
  s.mode='before';assert.equal(phase(s,Date.parse(s.end)),'before')
 });

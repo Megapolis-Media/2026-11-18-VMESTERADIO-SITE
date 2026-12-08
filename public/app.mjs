@@ -1,3 +1,4 @@
+import {broadcastCopy} from './broadcast-copy.mjs';
 import {installFigmaMusicMotion} from './figma-music.mjs?v=92';
 import {installFigmaScene,installFigmaQuiz} from './figma-dec4.mjs?v=92';
 import {installFigmaFilm} from './figma-film.mjs?v=84';
@@ -29,7 +30,6 @@ const pauseIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5H11V19
 $('.menu-toggle').onclick=()=>{const on=$('.header').classList.toggle('menu-open');$('.menu-toggle').setAttribute('aria-expanded',String(on))};$$('.header nav a').forEach(a=>a.onclick=()=>{$('.header').classList.remove('menu-open');$('.menu-toggle').setAttribute('aria-expanded','false')});
 $('.dialog-close').onclick=()=>$('#info-dialog').close();$('#info-dialog').onclick=e=>{if(e.target===$('#info-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
 $('#prize-submit').disabled=true;
-$('#prize-status').textContent='Приём заявок пока закрыт.';
 $('#prize-form').onsubmit=e=>{e.preventDefault();$('#prize-status').textContent='Приём заявок пока закрыт.'};
 $('#chat-form').onsubmit=e=>{e.preventDefault();$('#chat-status').textContent='Сообщение не отправлено: чат ещё не открыт. Текст сохранён в поле.'};
 $('#request-form').onsubmit=e=>{e.preventDefault();$('#request-status').textContent='Музыкальное пожелание не отправлено: стол заказов ещё не открыт.'};
@@ -56,7 +56,7 @@ function selectSource(config){
  if(!config.settings.sound){greeting.pause();winterSound.disable();cinematic?.silence();document.querySelectorAll('video').forEach(v=>v.muted=true)}
  if(playing&&available)playRadio();if(window.__siteQA)window.__siteQA.radio=radio;audioUI()
 }
-function audioUI(){const playing=!radio.paused;$('#radio-button').setAttribute('aria-pressed',String(playing));$('#radio-button').setAttribute('aria-label',$('#radio-button').disabled?'Радио ещё не запущено':playing?'Остановить радио':C.event.streamUrl?'Слушать радио':'Слушать демозапись');$('#play-icon').setAttribute('d',playing?'M6 6H18V18H6Z':'M8 5L19 12L8 19Z');$('#player-label').textContent=playing?($('#radio-button').dataset.audible==='true'?'МЫ НА ВОЛНЕ · СТОП':'ПОДКЛЮЧАЕМСЯ…'):$('#player').classList.contains('sticky')?'СЛУШАТЬ «ВМЕСТЕ РАДИО»':'СЛУШАТЬ ЗДЕСЬ';$$('.greeting-button').forEach((b,i)=>{const on=i===currentGreeting&&!greeting.paused;b.innerHTML=on?pauseIcon:playIcon;b.setAttribute('aria-label',(on?'Приостановить':'Слушать')+' поздравление '+(C.greetings[i]?.name||''));b.setAttribute('aria-pressed',String(on))})}
+function audioUI(){const playing=!radio.paused;$('#radio-button').setAttribute('aria-pressed',String(playing));$('#radio-button').setAttribute('aria-label',$('#radio-button').disabled?'Радио ещё не запущено':playing?'Остановить радио':C.event.streamUrl?'Слушать радио':'Слушать демозапись');$('#play-icon').setAttribute('d',playing?'M6 6H18V18H6Z':'M8 5L19 12L8 19Z');const after=window.vmesteStage?.active==='after';const key=playing?($('#radio-button').dataset.audible==='true'?'player.playing':'player.loading'):after?'player.after':'player.idle';const caption=broadcastCopy(window.vmesteSettings,key);$('#player-label').textContent=caption;if(!$('#radio-button').disabled)$('#radio-button').setAttribute('aria-label',caption);$$('.greeting-button').forEach((b,i)=>{const on=i===currentGreeting&&!greeting.paused;b.innerHTML=on?pauseIcon:playIcon;b.setAttribute('aria-label',(on?'Приостановить':'Слушать')+' поздравление '+(C.greetings[i]?.name||''));b.setAttribute('aria-pressed',String(on))})}
 async function playRadio(){if($('#radio-button').disabled)return;music?.unlock();try{if(radio===liveRadio&&radio.paused)radio.load();await radio.play()}catch{toast('Нажми кнопку радио, чтобы продолжить прослушивание.')}audioUI()}
 $('#radio-button').onclick=async()=>{radioChoice(radio.paused);if(!radio.paused){radioRequested=false;resumeRadio=false;radio.pause()}else{radioRequested=true;resumeRadio=false;greeting.pause();currentGreeting=-1;await playRadio()}audioUI()};
 async function finishGreeting(){const shouldResume=resumeRadio&&radioRequested;resumeRadio=false;currentGreeting=-1;if(shouldResume)await playRadio();audioUI()}
@@ -79,7 +79,7 @@ installFigmaQuiz({content:C.quiz,gameEvent});
 import {saveRadio,takeRadio,seekDemo,radioChoice} from './game/handoff.js';
 selectSource(initial);
 station(initial,(next,prev)=>{
- selectSource(next);
+ selectSource(next);audioUI();
  if(JSON.stringify(next.settings.editor)!==JSON.stringify(prev.settings.editor)){greeting.pause();finishGreeting();renderMaterials(next.settings)}
  if(staticView(next)!==staticView(prev)){location.reload();return}
  if(next.settings.skipIntro&&!prev.settings.skipIntro&&cinematic?.active)cinematic.finish();
@@ -133,7 +133,6 @@ function pose(y){
 }
 $('#motion-toggle').textContent=pausedMotion?'Включить анимацию':'Пауза анимации';$('#motion-toggle').setAttribute('aria-pressed',String(pausedMotion));$('#motion-toggle').onclick=()=>{pausedMotion=!pausedMotion;$('#motion-toggle').textContent=pausedMotion?'Включить анимацию':'Пауза анимации';$('#motion-toggle').setAttribute('aria-pressed',String(pausedMotion))};
 function tick(now){cinematic?.update({paused:pausedMotion});const y=scrollY,scrollDelta=y-lastScroll;if(Math.abs(scrollDelta)>.5)lastMove=now;lastScroll=y;const moving=now-lastMove<160;
- $('.scroll-cue').style.opacity=String(1-ease(clamp(y/Math.max(1,geometry.prizeTop*.12))));
  const p=pose(y),filmOwnsScene=cinematic?.ownsScene!==false;rider.hidden=filmOwnsScene;
  if(filmOwnsScene){idle.visibility(false);idle.hold()}
  else{
