@@ -1,3 +1,5 @@
+import {raffleDesk} from './raffle.mjs';
+import {broadcastFields,broadcastCopy} from '../broadcast-copy.mjs';
 import {runnerEditor,reportDetails,submissionsEditor} from './portal.mjs?v=78';
 import {contentEditor} from './editor.mjs';
 import {BALANCE_FIELDS,balanceFrom} from '../minute-settings.mjs?v=44';
@@ -6,10 +8,10 @@ const moderationOnly=location.pathname.startsWith('/admin/chat');
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={before:'До эфира',live:'В эфире',after:'После эфира',auto:'По расписанию',demo:'Демотрек',stream:'Прямой поток',off:'Выключено'};
-const blocks={prize:'Розыгрыш',guests:'Программа',chat:'Чат',leaders:'Поздравления руководителей',requests:'Стол заказов',quiz:'Тест',game:'Снежный спуск'};
-const pages={overview:'Эфирная',periods:'Периоды сайта',radio:'Радио',texts:'Тексты',materials:'Материалы',appearance:'Оформление',arcade:'Игра · режимы',chat:'Модерация чата',reports:'Статистика',forms:'Заявки и пожелания',metrika:'Яндекс Метрика'};
+const blocks={archive:'Аудиоархив',stars:'Звёздные поздравления',prize:'Розыгрыш',guests:'Программа',chat:'Чат',leaders:'Поздравления руководителей',requests:'Стол заказов',quiz:'Тест',game:'Снежный спуск'};
+const pages={overview:'Эфирная',periods:'Периоды сайта',radio:'Радио',texts:'Тексты',materials:'Материалы',appearance:'Оформление',arcade:'Игра · режимы',chat:'Модерация чата',reports:'Статистика',forms:'Заявки и пожелания',raffle:'Розыгрыш ватрушки',metrika:'Яндекс Метрика'};
 const paths={overview:'M3 4h8v7H3z M14 4h7v5h-7z M3 14h8v6H3z M14 12h7v8h-7z',periods:'M3 6h18v15H3z M3 10h18 M7 3v5 M17 3v5',radio:'M2 10v4 M6 7v10 M10 3v18 M14 8v8 M18 5v14 M22 10v4',texts:'M3 5h18 M12 5v15 M8 20h8',appearance:'M3 7h18 M3 17h18 M8 4v6 M16 14v6',chat:'M3 4h18v13H9l-5 4v-4H3z',reports:'M3 3v18h18 M7 17v-5 M12 17V7 M17 17v-8',metrika:'M4 19h16 M5 16l5-6 4 2 6-8'};
-paths.forms=paths.chat;paths.arcade=paths.reports;paths.materials=paths.texts;
+paths.raffle=paths.reports;paths.forms=paths.chat;paths.arcade=paths.reports;paths.materials=paths.texts;
 const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
 const nav=moderationOnly?['chat']:Object.keys(pages);$('#nav').innerHTML=nav.map((k,i)=>(i===0?'<span class="navtitle">Управление</span>':i===5?'<span class="navtitle">Аудитория</span>':'')+'<a href="#'+k+'" data-page="'+k+'">'+icon(k)+pages[k]+'</a>').join('');
 const sections=['before','live','after'],statusNames={pending:'На проверке',published:'Опубликованы',rejected:'Скрыты'};
@@ -52,6 +54,8 @@ function periods(){
 }
 function radio(){
  const s=data.settings;show(title('Радио','Переключайте источник для слушателей текущего периода.')+panel('<div class="row"><h2>Источник плеера</h2><span class="pill">'+names[data.active]+'</span></div><div class="tabs">'+['demo','stream','off'].map(k=>'<button data-source="'+k+'" class="'+(data.source===k?'on':'')+'">'+names[k]+'</button>').join('')+'</div><p class="help">Когда включён прямой поток, плеер подключается к указанному адресу. Подготовить эфир для другого периода можно в разделе «Периоды сайта».</p>')+panel('<h2>Прямой поток</h2>'+field('Адрес вещания',inp('url',s.stream,'url'))+'<div class="actions">'+primary('Сохранить адрес','save-url')+'<button id="monitor">Прослушать в панели</button></div><div id="monitor-box"></div>'));
+ $('#page').insertAdjacentHTML('beforeend',panel('<h2>Надписи плеера и страница после эфира</h2>'+Object.entries(broadcastFields).map(([key,[label]])=>field(label,'<textarea data-caption="'+key+'">'+esc(broadcastCopy(s,key))+'</textarea>')).join('')+primary('Сохранить надписи','save-captions')));
+ click('#save-captions',()=>save(v=>{for(const el of document.querySelectorAll('[data-caption]'))v.copy[el.dataset.caption]=el.value.trim()}));
  document.querySelectorAll('[data-source]').forEach(b=>b.onclick=async()=>{if(await save(v=>v.profiles[data.active].source=b.dataset.source,'Источник плеера переключён'))radio()});click('#save-url',async()=>{if(await save(v=>v.stream=$('#url').value.trim()))radio()});click('#monitor',()=>{const box=$('#monitor-box');box.replaceChildren();const a=document.createElement('audio');a.controls=true;a.preload='none';a.src=$('#url').value;const msg=document.createElement('p');msg.className='help';a.onerror=()=>msg.textContent='Нет сигнала или браузер не может открыть поток.';a.onplaying=()=>msg.textContent='В панели слышен прямой поток.';box.append(a,msg);a.play().catch(()=>msg.textContent='Поток пока недоступен. Проверьте сигнал вещания.')})
 }
 function appearance(){const s=data.settings;
@@ -95,7 +99,7 @@ async function reports(token){show(title('Статистика','События 
  $('#results').innerHTML=metrics(report.totals,['visitors','listeners','players','rounds'])+panel('<h2>Аудитория по дням</h2>'+chart(report.days))+panel('<h2>Итоги периода</h2><div class="tablebox"><table><tbody>'+Object.entries(mLabels).map(([k,v])=>row([v,number(k,report.totals[k])])).join('')+'</tbody></table></div>')+panel('<h2>Новогодний тест и архив игр</h2><div class="tablebox"><table>'+row(['Игра','Игроки','Начато','Завершено','Победы'],true)+['descent','hunt','grill','quiz'].filter(k=>k==='quiz'||report.games.some(g=>g.game===k&&g.rounds>0)).map(k=>{const g=report.games.find(x=>x.game===k)||{};return row([gameNames[k],g.players||0,g.rounds||0,g.finished||0,k!=='quiz'?g.wins||0:'—'])}).join('')+'</table></div>')+reportDetails(report)+panel('<h2>Выгрузить отчёт</h2><div class="actions"><button data-export="xlsx" class="primary">Excel · XLSX</button><button data-export="pptx">Презентация · PPTX</button><button data-export="csv">Таблица · CSV</button></div><p class="help">Уникальные посетители, слушатели и игроки считаются по браузерам за весь выбранный период. Визит начинается после 30 минут бездействия. Прослушивание учитывается при воспроизведении в плеере сайта.</p>');
  document.querySelectorAll('[data-export]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const m=await import('./reports.mjs?v=78');await m.exportReport(b.dataset.export,reportCache);note('Отчёт подготовлен')}catch{note('Не удалось подготовить файл. Повторите попытку.',true)}finally{b.disabled=false}})
 }
-async function draw(){const token=++seq;route=moderationOnly?'chat':location.hash.slice(1);if(!pages[route])route='overview';$('#breadcrumb').textContent='Вместе радио / '+pages[route];document.querySelectorAll('[data-page]').forEach(a=>a.setAttribute('aria-current',a.dataset.page===route?'page':'false'));try{const cfg=moderationOnly?await request('/api/admin/chat-access').then(v=>{return {settings:v}}):await request('/api/admin/config');if(seq!==token)return;data=cfg;$('#access').textContent='Управление';await ({overview,periods,radio,texts,materials,appearance,arcade,chat,reports,forms,metrika})[route](token)}catch(e){if(token!==seq)return;show(title(e.status===403?'Вход в панель':'Не удалось загрузить раздел',esc(e.message))+panel(e.status===403?'<a class="btn primary" target="_top" href="/signin-with-chatgpt?return_to='+encodeURIComponent(location.pathname)+'">Войти через ChatGPT</a>':'<button id="retry">Повторить</button>'));if($('#retry'))click('#retry',draw)}}
+async function draw(){const token=++seq;route=moderationOnly?'chat':location.hash.slice(1);if(!pages[route])route='overview';$('#breadcrumb').textContent='Вместе радио / '+pages[route];document.querySelectorAll('[data-page]').forEach(a=>a.setAttribute('aria-current',a.dataset.page===route?'page':'false'));try{const cfg=moderationOnly?await request('/api/admin/chat-access').then(v=>{return {settings:v}}):await request('/api/admin/config');if(seq!==token)return;data=cfg;$('#access').textContent='Управление';await ({overview,periods,radio,texts,materials,appearance,arcade,chat,reports,forms,raffle,metrika})[route](token)}catch(e){if(token!==seq)return;show(title(e.status===403?'Вход в панель':'Не удалось загрузить раздел',esc(e.message))+panel(e.status===403?'<a class="btn primary" target="_top" href="/signin-with-chatgpt?return_to='+encodeURIComponent(location.pathname)+'">Войти через ChatGPT</a>':'<button id="retry">Повторить</button>'));if($('#retry'))click('#retry',draw)}}
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 addEventListener('hashchange',draw);draw();
 
@@ -105,3 +109,5 @@ function arcade(){runnerEditor({data,show,save,note})}
 function materials(){contentEditor({settings:data.settings,save,show,note})}
 
 function forms(){return submissionsEditor({data,show,save,note,request})}
+
+function raffle(){return raffleDesk({show,request,note,esc})}

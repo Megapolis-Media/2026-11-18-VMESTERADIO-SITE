@@ -1,7 +1,8 @@
+import {raffle} from './raffle.mjs';
 // Server-only portal services. Public media are visible only after moderation.
 const json=(v,s=200)=>Response.json(v,{status:s,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 export const PORTAL_DEFAULTS={timed:true,radio:true,chatScreens:true};
-export const BLOCKS=['hero','prize','guests','chat','leaders','requests','stars','quiz','game','footer'];
+export const BLOCKS=['hero','archive','prize','guests','chat','leaders','requests','stars','quiz','game','footer'];
 export async function extendedReport(db,a,b){
  const [blocks,runs,ranking,chat]=await db.batch([
  db.prepare("SELECT subject block,COUNT(DISTINCT browser) visitors,SUM(kind='block_view') views,SUM(kind='block_click') clicks,SUM(CASE WHEN kind='block_time' THEN quantity ELSE 0 END) seconds FROM radio_events WHERE happened>=? AND happened<? AND kind IN ('block_view','block_click','block_time') GROUP BY subject").bind(a,b),
@@ -29,6 +30,17 @@ export async function portalRoute(req,env,ctx){
   if(v.kind==='prize'){payload.consent=true;payload.documents=settings.editor.documents}const t=now();
   const prev=await db.prepare('SELECT id FROM radio_submissions WHERE id=? AND browser=?').bind(v.id,v.browser).first();if(prev)return json({ok:true});
   const rate=await db.prepare('SELECT count(*) n FROM radio_submissions WHERE browser=? AND created>?').bind(v.browser,t-60).first();requireValue(rate.n<4,'Повторите через минуту.',429);
+  if(v.kind==='prize'){
+   const digits=payload.phone.replace(/[^0-9]/g,'');
+   requireValue(digits.length>=10&&digits.length<=15,'Проверьте номер телефона.');
+   const participant=digits.length<=11?digits.slice(-10):digits;
+   const result=await db.prepare('INSERT OR IGNORE INTO radio_submissions SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM prize_registrations WHERE participant=?)').bind(v.id,v.browser,v.kind,JSON.stringify(payload),'new',t,participant).run();
+   if(!result.meta.changes){
+    const retry=await db.prepare('SELECT 1 FROM radio_submissions WHERE id=? AND browser=? AND kind=?').bind(v.id,v.browser,v.kind).first();
+    requireValue(retry,'Анкета уже зарегистрирована.',409);
+   }
+   return json({ok:true},201);
+  }
   await db.prepare('INSERT OR IGNORE INTO radio_submissions VALUES(?,?,?,?,?,?)').bind(v.id,v.browser,v.kind,JSON.stringify(payload),'new',t).run();return json({ok:true},201);
  }
  if(path==='/api/admin/submissions'){
@@ -43,16 +55,8 @@ export async function portalRoute(req,env,ctx){
   else {const cfg=await current(db);requireValue(cfg.settings.portal[v.mode],'Режим временно выключен.',403);requireValue(v.seconds<=15,'Начните новый заезд.');const rate=await db.prepare('SELECT COUNT(*) n FROM radio_runs WHERE browser=? AND started>?').bind(v.browser,t-60).first();requireValue(rate.n<12,'Слишком много запусков.',429);await db.prepare('INSERT OR IGNORE INTO radio_runs VALUES(?,?,?,?,?,?,?,?,?)').bind(v.id,v.browser,v.mode,v.score,v.seconds,v.distance,t,t,Number(v.finished)).run()}
   return json({ok:true});
  }
- if(path==='/api/chat/image'&&method==='POST'){
-  const browser=req.headers.get('X-Chat-Browser');requireValue(uuid(browser),'Не удалось определить отправителя.');
-  const s=await current(db);requireValue(s.settings.chatOpen&&s.settings.profiles[s.active].visible.includes('chat'),'Приём сообщений закрыт.',403);
-  requireValue(env.BUCKET,'Хранилище недоступно.',503);const t=now(),rate=await db.prepare('SELECT COUNT(*) n FROM radio_chat_uploads WHERE browser=? AND created>?').bind(browser,t-3600).first();requireValue(rate.n<12,'Можно отправить до 12 изображений в час.',429);
-  const mime=req.headers.get('Content-Type'),ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[mime];requireValue(ext,'Поддерживаются JPG, PNG и WebP.',415);
-  const max=3*1024*1024;requireValue(Number(req.headers.get('Content-Length')||0)<=max,'Изображение больше 3 МБ.',413);
-  const reader=req.body?.getReader();requireValue(reader,'Пустой файл.');let n=0;const chunks=[];for(;;){const r=await reader.read();if(r.done)break;n+=r.value.length;if(n>max){await reader.cancel();requireValue(false,'Изображение больше 3 МБ.',413)}chunks.push(r.value)}
-  const bytes=new Uint8Array(n);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.length}const sig=new TextDecoder('latin1').decode(bytes.slice(0,12));requireValue(n>16&&(ext==='jpg'?bytes[0]===255&&bytes[1]===216&&bytes[2]===255:ext==='png'?bytes[0]===137&&sig.slice(1,4)==='PNG':sig.startsWith('RIFF')&&sig.slice(8,12)==='WEBP'),'Файл не является изображением.');
-  const id=crypto.randomUUID()+'.'+ext;await db.prepare('INSERT INTO radio_chat_uploads VALUES(?,?,?)').bind(id,browser,t).run();await env.BUCKET.put('chat/'+id,bytes,{httpMetadata:{contentType:mime}});return json({url:'/chatmedia/'+id},201);
- }
+ if(path==='/api/chat/image')return json({error:'Чат принимает только текст.'},410);
+ if(path==='/api/admin/raffle')return raffle(req,ctx);
  if(path.startsWith('/chatmedia/')&&['GET','HEAD'].includes(method)){
   const id=path.slice(11);if(!/^[a-f0-9-]+\.(jpg|png|webp)$/.test(id)||!env.BUCKET)return new Response('Не найдено',{status:404});
   const published=await db.prepare("SELECT 1 FROM radio_messages WHERE image=? AND status='published'").bind(path).first();

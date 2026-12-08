@@ -1,13 +1,15 @@
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function contentEditor({settings,save,show,note}){
  const draft=structuredClone(settings.editor);let group='guests',uploading=false;
- const names={guests:'Программа',leaders:'Руководители',documents:'Документы',footer:'Нижний текст'};
+ draft.archive??=[];
+ const names={archive:'Аудиоархив',guests:'Программа',leaders:'Руководители',documents:'Документы',footer:'Нижний текст'};
  const input=(key,label,value='',type='text')=>`<label class="field"><span>${label}</span><input data-field="${key}" type="${type}" value="${esc(value)}"></label>`;
  const file=(key,label,value,accept)=>input(key,label,value,'text')+`<label class="field"><span>Загрузить файл · до 20 МБ</span><input type="file" data-upload="${key}" accept="${accept}"></label>`;
  function render(){
  show('<h1>Материалы сайта</h1><p class="intro">Добавляйте карточки и файлы, затем сохраняйте изменения. Видимость блоков — в разделе «Периоды сайта».</p><div class="tabs">'+Object.entries(names).map(([k,v])=>`<button data-group="${k}" class="${group===k?'on':''}">${v}</button>`).join('')+'</div><section class="panel" id="editor-fields"></section><button class="primary" id="save-materials">Сохранить материалы</button>');
  const box=document.querySelector('#editor-fields');
  if(group==='documents')box.innerHTML='<h2>Юридические документы</h2><p>Для замены документа загрузите PDF или укажите ссылку.</p>'+Object.entries({rules:'Правила розыгрыша',consent:'Согласие на обработку данных',policy:'Политика обработки данных'}).map(([k,l])=>`<div data-doc="${k}">${file(k,l,draft.documents[k],'.pdf')}</div>`).join('');
+ else if(group==='archive')box.innerHTML='<h2>Записи эфира</h2><p>Добавьте записи, затем включите «Аудиоархив» в нужном периоде сайта.</p>'+draft.archive.map((r,i)=>`<article class="panel" data-card="${i}">${input('name','Название записи',r.name)}${file('audio','Аудиофайл',r.audio,'.mp3,.m4a')}<button data-remove="${i}">Удалить запись</button></article>`).join('')+'<button id="add-card">Добавить запись</button>';
  else if(group==='footer')box.innerHTML=`<label class="switch"><span>Показывать нижний текст</span><input id="footer-visible" type="checkbox" ${draft.footerVisible?'checked':''}></label><label class="field"><span>Текст</span><textarea id="footer-text" rows="12">${esc(draft.footerText)}</textarea></label>`;
  else box.innerHTML=draft[group].map((p,i)=>`<article class="panel" data-card="${i}"><h2>Карточка ${i+1}</h2><div class="grid">${input('name','ФИО / имя',p.name)}${input('role','Должность',p.role)}${group==='guests'?input('time','Время',p.time)+input('topic','Тема выступления',p.topic):''}${file('photo','Фото · ссылка',p.photo,'.jpg,.jpeg,.png,.webp')}${group!=='guests'?file('audio','Аудио · ссылка',p.audio,'.mp3,.m4a'):''}</div><div class="actions"><button data-up="${i}" ${i===0?'disabled':''}>Выше</button><button data-remove="${i}">Удалить карточку</button></div></article>`).join('')+'<button id="add-card">Добавить карточку</button>';
  document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{if(uploading)return;group=b.dataset.group;render()});

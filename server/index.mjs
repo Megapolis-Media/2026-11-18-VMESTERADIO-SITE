@@ -1,6 +1,6 @@
 import {createServer} from 'node:http';
 import {createReadStream} from 'node:fs';
-import {mkdir,stat} from 'node:fs/promises';
+import {mkdir,stat,readFile} from 'node:fs/promises';
 import {resolve,extname,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Readable} from 'node:stream';
@@ -90,6 +90,12 @@ export async function createApplication(options={}){
   let info;try{info=await stat(path);if(info.isDirectory()){path=resolve(path,'index.html');info=await stat(path)}}catch{res.writeHead(404);res.end();return}
   if(!info.isFile()){res.writeHead(404);res.end();return}
   res.setHeader('Content-Type',types[extname(path)]||'application/octet-stream');
+  if(/^legal\/(rules|consent|privacy)\.docx$/i.test(path.slice(root.length+1))){res.writeHead(404);res.end();return}
+  if(/^legal\/(rules|consent|privacy)\.html$/i.test(path.slice(root.length+1))){
+   const original=await readFile(path,'utf8');
+   const html=original.replace(/<nav>[\s\S]*?<\/nav>/i,'<nav><a href="/#prize" aria-label="Назад к розыгрышу">← Назад</a></nav>');
+   res.setHeader('Cache-Control','no-cache');res.end(req.method==='HEAD'?undefined:html);return
+  }
   res.setHeader('Accept-Ranges','bytes');
   res.setHeader('Cache-Control',adminPath?'no-store':extname(path)==='.html'?'no-cache':'public, max-age=0, must-revalidate');
   const tag='"'+info.size.toString(16)+'-'+Math.floor(info.mtimeMs).toString(16)+'"';

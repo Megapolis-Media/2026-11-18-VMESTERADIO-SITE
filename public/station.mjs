@@ -1,3 +1,4 @@
+import {broadcastCopy} from './broadcast-copy.mjs';
 import {configureForms} from './site-forms.mjs?v=87';
 import {observeBlocks} from './portal-telemetry.mjs?v=78';
 import {applySiteCopy} from './copy.mjs';
@@ -47,6 +48,17 @@ const phaseNames={before:'До эфира',live:'В эфире',after:'Эфир 
 function apply(s){
  window.vmesteSettings=s.settings;window.vmesteStage=s;document.documentElement.classList.toggle('no-sound',!s.settings.sound);
  document.querySelectorAll('main>.scene:not(#hero)').forEach(el=>{el.hidden=!s.settings.profiles[s.active].visible.includes(el.id);for(const a of document.querySelectorAll('a[href="#'+el.id+'"]'))a.hidden=el.hidden});
+ const after=s.active==='after';document.body.classList.toggle('after-broadcast',after);
+ $('.after-copy').hidden=!after;
+ for(const node of document.querySelectorAll('[data-broadcast]'))node.textContent=broadcastCopy(s.settings,node.dataset.broadcast);
+ const recordings=s.settings.editor?.archive||[],archive=$('#archive-recordings'),signature=JSON.stringify(recordings);
+ if(archive.dataset.signature!==signature){
+  archive.dataset.signature=signature;archive.replaceChildren();
+  for(const rec of recordings){
+   const card=document.createElement('article'),heading=document.createElement('h3'),audio=document.createElement('audio'),link=document.createElement('a');
+   heading.textContent=rec.name;audio.controls=true;audio.preload='none';audio.src=rec.audio;link.href=rec.audio;link.download=rec.name;link.textContent='Скачать запись';card.append(heading,audio,link);archive.append(card);
+  }
+ }
  const phase=$('#site-period');if(phase)phase.textContent=phaseNames[s.active];const edits={...s.settings.copy};
  if(s.settings.start&&s.settings.end){
  const fmt=(v,options)=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',...options}).format(new Date(v));
@@ -70,9 +82,8 @@ export function station(initial,onChange){
  if(!rows.length){if(!box.querySelector('.empty')){const p=document.createElement('p');p.className='empty';p.textContent='Здесь будут ваши приветы и поздравления.';box.replaceChildren(p)}return}
  const atEnd=box.scrollHeight-box.clientHeight-box.scrollTop<30;const frag=document.createDocumentFragment();for(const r of rows){const p=document.createElement('p'),name=document.createElement('strong'),body=document.createElement('span');p.className='chat-message';name.textContent=r.author;body.textContent=r.body;p.append(name,body);if(r.official){p.classList.add('official');name.textContent='✦ '+r.author}if(r.reply_to){const reply=rows.find(x=>x.id===r.reply_to);if(reply){const quote=document.createElement('small');quote.textContent='Ответ '+reply.author+': '+reply.body.slice(0,100);p.prepend(quote)}}if(r.image){const img=document.createElement('img');img.src=r.image;img.alt='Изображение от '+r.author;img.loading='lazy';p.append(img)}frag.append(p)}box.replaceChildren(frag);if(atEnd)box.scrollTop=box.scrollHeight
  }
- const imageField=document.createElement('label');imageField.className='chat-attachment';imageField.textContent='Прикрепить изображение · до 3 МБ';const imageInput=document.createElement('input');imageInput.type='file';imageInput.accept='image/jpeg,image/png,image/webp';imageField.append(imageInput);$('#chat-form').append(imageField);let attachment='';imageInput.onchange=async()=>{attachment='';const file=imageInput.files[0];if(!file)return;if(file.size>3*1024*1024){$('#chat-status').textContent='Изображение больше 3 МБ';imageInput.value='';return}const button=$('#chat-form [type=submit]');button.disabled=true;try{const r=await fetch('/api/chat/image',{method:'POST',headers:{'Content-Type':file.type,'X-Chat-Browser':browser},body:file}),v=await r.json();if(!r.ok)throw Error(v.error);attachment=v.url;$('#chat-status').textContent='Изображение прикреплено и будет проверено редакцией'}catch(e){$('#chat-status').textContent=e.message;imageInput.value=''}finally{button.disabled=!state.settings.chatOpen}};
- let submission=null;$('#chat-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,button=f.querySelector('[type=submit]'),v=new FormData(f),author=v.get('name'),body=v.get('message');if(!submission||author!==submission.author||body!==submission.body||attachment!==submission.image)submission={browser,id:newId(),author,body,image:attachment};button.disabled=true;
- try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(submission)}),reply=await r.json();if(!r.ok)throw Error(reply.error||'Повторите отправку.');$('#chat-status').textContent=reply.status==='pending'?'Спасибо! Сообщение отправлено на проверку.':'Ваше сообщение опубликовано.';f.elements.message.value='';submission=null;attachment='';imageInput.value='';goal('chat_submit');await messages()}catch(err){$('#chat-status').textContent=err.message||'Не удалось отправить сообщение. Повторите попытку.'}finally{button.disabled=!state.settings.chatOpen}};
+ let submission=null;$('#chat-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,button=f.querySelector('[type=submit]'),v=new FormData(f),author=v.get('name'),body=v.get('message');if(!submission||author!==submission.author||body!==submission.body)submission={browser,id:newId(),author,body};button.disabled=true;
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(submission)}),reply=await r.json();if(!r.ok)throw Error(reply.error||'Повторите отправку.');$('#chat-status').textContent=reply.status==='pending'?'Спасибо! Сообщение отправлено на проверку.':'Ваше сообщение опубликовано.';f.elements.message.value='';submission=null;goal('chat_submit');await messages()}catch(err){$('#chat-status').textContent=err.message||'Не удалось отправить сообщение. Повторите попытку.'}finally{button.disabled=!state.settings.chatOpen}};
  async function update(){if(busy)return;busy=true;try{const fresh=await configuration();if(fresh.revision>=0&&(fresh.revision!==state.revision||fresh.active!==state.active)){const prev=state;apply(fresh);onChange(fresh,prev)}if(!document.hidden)await messages()}catch{}finally{busy=false}}
  messages().catch(()=>{});setInterval(update,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){visit();update()}else send()});addEventListener('online',()=>{update();send()});addEventListener('pagehide',send)
 }
@@ -81,3 +92,6 @@ export function staticScene(player,refresh){
  const update=()=>{const rect=anchor.getBoundingClientRect();player.classList.toggle('sticky',rect.bottom<68);if(rect.bottom>=68)player.style.top=rect.top+'px';refresh()};
  addEventListener('scroll',update,{passive:true});addEventListener('resize',update);document.fonts.ready.then(update);update()
 }
+
+const afterCopy=document.querySelector('.after-copy');
+if(afterCopy)new ResizeObserver(()=>{if(!afterCopy.hidden)document.body.style.setProperty('--after-player-top',(afterCopy.offsetTop+afterCopy.offsetHeight+18)+'px')}).observe(afterCopy);
