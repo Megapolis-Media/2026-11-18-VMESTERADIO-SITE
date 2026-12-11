@@ -329,3 +329,4 @@ html:has(#family-gift-dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 #chat #chat-form .button{margin-top:0}
 #chat-reply{overflow-wrap:anywhere;border-left:3px solid #ff5319;padding-left:10px}
 @media(max-width:760px){#chat .chat-layout{grid-template-columns:minmax(0,1fr)}#chat .chat-window{height:clamp(320px,52vh,480px)}}
+@media(max-width:760px){body:has(#chat-form:focus-within) .player.sticky{display:none}}
