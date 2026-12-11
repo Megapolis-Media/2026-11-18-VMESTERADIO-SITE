@@ -70,7 +70,20 @@
  <div class="family-gift-art" aria-hidden="true"><img src="/assets/figma-dec4/ca00a.webp" width="1024" height="1024" loading="lazy" decoding="async" alt=""></div>
 </section>
 </main>
-<footer id="legal"><div class="footer-top"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВКУСНО —<br>И ТОЧКА</span></a><a class="megapolis-credit" href="https://megapolis.media/" target="_blank" rel="noopener noreferrer" aria-label="Мегаполис Медиа — перейти на сайт"><span class="mm-logo" role="img" aria-label="Мегаполис Медиа"><img src="/assets/figma-dec4/78383.svg" alt=""><img src="/assets/figma-dec4/15694.svg" alt=""><img src="/assets/figma-dec4/9c143.svg" alt=""></span></a><a class="back-to-top" href="#hero">В начало</a></div><p id="legal-copy"></p><p class="copyright">ВМЕСТЕ РАДИО · 2026</p></footer>
+<footer id="legal"><div class="footer-top"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВКУСНО —<br>И ТОЧКА</span></a><a class="megapolis-credit" href="https://megapolis.media/" target="_blank" rel="noopener noreferrer" aria-label="Мегаполис Медиа — перейти на сайт"><span class="mm-logo" role="img" aria-label="Мегаполис Медиа"><img src="/assets/figma-dec4/78383.svg" alt=""><img src="/assets/figma-dec4/15694.svg" alt=""><img src="/assets/figma-dec4/9c143.svg" alt=""></span></a><a class="back-to-top" href="#hero">В начало</a></div><button type="button" class="button" id="open-support">Техническая поддержка</button><p id="legal-copy"></p><p class="copyright">ВМЕСТЕ РАДИО · 2026</p></footer>
+<dialog id="support-dialog" aria-labelledby="support-title">
+ <button type="button" id="close-support" aria-label="Закрыть">×</button>
+ <h2 id="support-title">Поддержка сайта</h2>
+ <form id="support-form">
+  <label>Имя<input name="name" autocomplete="given-name" maxlength="80" required></label>
+  <label>Как с Вами связаться<input name="contact" placeholder="Почта, телефон или Telegram" maxlength="200" required></label>
+  <label>Тема<select name="category"><option value="technical">Техническая проблема</option><option value="production">Вопрос к продюсеру эфира</option></select></label>
+  <label>Описание<textarea name="problem" rows="3" maxlength="3000" required></textarea></label>
+  <button class="button" type="submit">Отправить обращение</button>
+ </form>
+ <p role="status" id="support-result"></p>
+</dialog><link rel="stylesheet" href="/support.css"><script type="module" src="/support.mjs"></script>
+
 <div id="rider" aria-hidden="true" hidden><div class="rider-visual"><video id="idle-video" muted playsinline preload="none" poster="/assets/white-v22/snowman-clean-poster.webp" data-src="/assets/white-v22/snowman-clean.mp4?v=fix-v30"></video></div></div>
 <div id="player" class="player"><button id="radio-button" aria-label="Радио ещё не запущено" disabled aria-pressed="false"><span class="play-disk"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5L19 12L8 19Z"/></svg></span><span id="player-label">Слушать «Вместе радио»</span></button><small id="radio-status" hidden></small><small id="site-period"></small></div><audio id="radio-audio" preload="none"></audio><audio id="greeting-audio" preload="none"></audio>
 <div class="toast" id="toast" role="status" hidden></div>

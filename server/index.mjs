@@ -1,3 +1,4 @@
+import {supportDestination,deliverTicket} from './support.mjs';
 import {createServer} from 'node:http';
 import {createReadStream} from 'node:fs';
 import {mkdir,stat,readFile} from 'node:fs/promises';
@@ -28,6 +29,7 @@ export async function createApplication(options={}){
   minFreeBytes:process.env.MEDIA_STORAGE_MIN_FREE_BYTES,
  });
  const db=openDatabase(filename),attempts=new Map(),authCache=new Map();
+ const destination=supportDestination(process.env.SUPPORT_API_URL,process.env.SUPPORT_API_TOKEN);
  const server=createServer(async(req,res)=>{
  try{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
@@ -84,7 +86,7 @@ export async function createApplication(options={}){
    for await(const chunk of req){size+=chunk.length;if(size>maxBytes){res.writeHead(413);res.end();return}body.push(chunk)}
    const abort=new AbortController();res.once('close',()=>abort.abort());
    const request=new Request(url,{method:req.method,headers,signal:abort.signal,body:body.length?Buffer.concat(body):undefined});
-   const reply=await api.fetch(request,{DB:db,BUCKET:bucket,RADIO_ADMIN_EMAIL:admin,ADMIN_ROLE:session?.role,PASSWORD_ONLY:passwordOnly});
+   const reply=await api.fetch(request,{DB:db,SUPPORT_DESTINATION:Boolean(destination),BUCKET:bucket,RADIO_ADMIN_EMAIL:admin,ADMIN_ROLE:session?.role,PASSWORD_ONLY:passwordOnly});
    res.writeHead(reply.status,Object.fromEntries(reply.headers));if(reply.body)await pipeline(Readable.fromWeb(reply.body),res);else res.end();return
   }
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});res.end();return}
@@ -120,6 +122,14 @@ export async function createApplication(options={}){
   if(!res.headersSent)res.writeHead(500);res.end()
  }});
  server.requestTimeout=30000;server.headersTimeout=10000;
+ if(destination){
+  let active=false;
+  const timer=setInterval(async()=>{
+   if(active)return;active=true;
+   try{await deliverTicket(db,destination)}catch{console.error('Support delivery queue unavailable')}finally{active=false}
+  },2000);
+  timer.unref();server.once('close',()=>clearInterval(timer));
+ }
  return {server,db}
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){

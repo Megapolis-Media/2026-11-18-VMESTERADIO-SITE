@@ -5,6 +5,8 @@ services:
     restart: unless-stopped
     init: true
     environment:
+      SUPPORT_API_URL: ${SUPPORT_API_URL:-}
+      SUPPORT_API_TOKEN: ${SUPPORT_API_TOKEN:-}
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://vmesteradio.ru}
       RADIO_ADMIN_EMAIL: ${RADIO_ADMIN_EMAIL:?Set RADIO_ADMIN_EMAIL in .env}
       RADIO_PASSWORD_ONLY: ${RADIO_PASSWORD_ONLY:-${RADIO_OWNER_PASSWORD_ONLY:-0}}

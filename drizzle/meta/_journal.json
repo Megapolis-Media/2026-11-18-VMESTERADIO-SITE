@@ -50,6 +50,13 @@
       "when": 1796960000000,
       "tag": "0006_chat_likes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796970000000,
+      "tag": "0007_support",
+      "breakpoints": true
     }
   ]
 }

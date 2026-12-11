@@ -1,3 +1,4 @@
+import {supportRoute} from './support.mjs';
 import {portalRoute,extendedReport,PORTAL_DEFAULTS,BLOCKS} from './portal.mjs';
 import {RUNNER_DEFAULTS,validateSettings as validRunner} from './runner-settings.mjs';
 import {MediaUploadError,uploadMedia} from './media-upload.mjs';
@@ -165,6 +166,9 @@ async function route(req,env){
  await db.prepare(method==='PUT'?'INSERT OR IGNORE INTO radio_moderators VALUES(?)':'DELETE FROM radio_moderators WHERE email=?').bind(email).run();return json({ok:true})}
  }
 }
+ if(path==='/api/support'||path==='/api/admin/support'){
+  const result=await supportRoute(req,env,{path,method,db,input,uuid,requireValue,now,json,u});if(result)return result;
+ }
  const extension=await portalRoute(req,env,{db,path,method,u,current,input,requireValue,uuid,now,owner,isModerator});if(extension)return extension;
  if(method==='GET'&&['/api/config','/api/admin/config'].includes(path)){
   const config=await current(db);
