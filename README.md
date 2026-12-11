@@ -61,3 +61,5 @@ npm test
 CI также собирает Docker-образ и проверяет публичный API и отказ анонимному запросу админки. Production запускается вручную после слияния `dev → master` и подготовки сервера. Само обновление GitHub не публикует сайт на домене.
 
 Подробная инструкция: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+Подключение штатного виджета: [docs/SUPPORT-BRIDGE.md](docs/SUPPORT-BRIDGE.md).

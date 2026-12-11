@@ -1,3 +1,4 @@
+import {supportRoute} from './support.mjs';
 import {portalRoute,extendedReport,PORTAL_DEFAULTS,BLOCKS} from './portal.mjs';
 import {RUNNER_DEFAULTS,validateSettings as validRunner} from './runner-settings.mjs';
 import {MediaUploadError,uploadMedia} from './media-upload.mjs';
@@ -165,6 +166,9 @@ async function route(req,env){
  await db.prepare(method==='PUT'?'INSERT OR IGNORE INTO radio_moderators VALUES(?)':'DELETE FROM radio_moderators WHERE email=?').bind(email).run();return json({ok:true})}
  }
 }
+ if(path==='/api/support'||path==='/api/admin/support'){
+  const result=await supportRoute(req,env,{path,method,db,input,uuid,requireValue,now,json,u});if(result)return result;
+ }
  const extension=await portalRoute(req,env,{db,path,method,u,current,input,requireValue,uuid,now,owner,isModerator});if(extension)return extension;
  if(method==='GET'&&['/api/config','/api/admin/config'].includes(path)){
   const config=await current(db);
@@ -177,15 +181,32 @@ async function route(req,env){
  requireValue(saved.meta.changes===1,'Настройки уже изменены в другом окне. Обновите страницу и повторите правку.',409);
  const config=state(s,old+1);return json(env.PASSWORD_ONLY?{...config,passwordOnly:true}:config)}
  if(method==='GET'&&path==='/api/chat'){
- const items=await db.prepare("SELECT id,author,body,created,image,official,reply_to FROM radio_messages WHERE status='published' ORDER BY created DESC,id DESC LIMIT 60").all();return json(items.results.reverse())}
+ const viewer=req.headers.get('x-chat-browser')||'';
+ const items=await db.prepare(`SELECT m.id,m.author,m.body,m.created,m.image,m.official,m.reply_to,
+  p.author AS reply_author,substr(p.body,1,100) AS reply_excerpt,
+  (SELECT count(*) FROM radio_chat_likes WHERE message_id=m.id) AS likes,
+  EXISTS(SELECT 1 FROM radio_chat_likes WHERE message_id=m.id AND browser=?) AS liked
+  FROM radio_messages m LEFT JOIN radio_messages p ON p.id=m.reply_to AND p.status='published'
+  WHERE m.status='published' ORDER BY m.created DESC,m.id DESC LIMIT 60`).bind(viewer).all();
+ return json(items.results.reverse())}
+ if(method==='PUT'&&path==='/api/chat/like'){
+ const v=await input(req,1000);
+ requireValue(uuid(v.id)&&uuid(v.browser)&&typeof v.liked==='boolean','Некорректная реакция.');
+ const message=await db.prepare("SELECT 1 FROM radio_messages WHERE id=? AND status='published'").bind(v.id).first();
+ requireValue(message,'Сообщение недоступно.',404);
+ if(v.liked)await db.prepare('INSERT OR IGNORE INTO radio_chat_likes(message_id,browser) VALUES(?,?)').bind(v.id,v.browser).run();
+ else await db.prepare('DELETE FROM radio_chat_likes WHERE message_id=? AND browser=?').bind(v.id,v.browser).run();
+ return json({ok:true})}
  if(method==='POST'&&path==='/api/chat'){
  const v=await input(req,4500);requireValue(uuid(v.id)&&uuid(v.browser)&&typeof v.author==='string'&&typeof v.body==='string','Заполните имя и сообщение.');
  const author=v.author.trim(),body=v.body.trim();requireValue(author&&body&&author.length<=60&&body.length<=1000,'Имя — до 60, сообщение — до 1000 символов.');
  const prev=await db.prepare('SELECT status FROM radio_messages WHERE id=? AND browser=?').bind(v.id,v.browser).first();if(prev)return json(prev);
  const {settings:s,active}=await current(db);requireValue(s.chatOpen&&s.profiles[active].visible.includes('chat'),'Приём сообщений закрыт.',403);
+ const reply=v.replyTo??'';
+ if(reply!=='')requireValue(uuid(reply)&&await db.prepare("SELECT 1 FROM radio_messages WHERE id=? AND status='published'").bind(reply).first(),'Сообщение для ответа недоступно.',404);
  const image='';requireValue(!v.image,'Чат принимает только текст.');
  const t=now(),status=s.moderated||image?'pending':'published';
- const ins=await db.prepare('INSERT OR IGNORE INTO radio_messages(id,browser,author,body,status,created,changed,image) SELECT ?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM radio_messages WHERE browser=? AND created>?)<5').bind(v.id,v.browser,author,body,status,t,t,image,v.browser,t-60).run();requireValue(ins.meta.changes===1,'Слишком много сообщений. Попробуйте через минуту.',429);return json({status},201)}
+ const ins=await db.prepare('INSERT OR IGNORE INTO radio_messages(id,browser,author,body,status,created,changed,image,reply_to) SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM radio_messages WHERE browser=? AND created>?)<5').bind(v.id,v.browser,author,body,status,t,t,image,reply,v.browser,t-60).run();requireValue(ins.meta.changes===1,'Слишком много сообщений. Попробуйте через минуту.',429);return json({status},201)}
  if(method==='GET'&&path==='/api/admin/chat'){
  const status=u.searchParams.get('status')||'pending';requireValue(statuses.includes(status),'Недопустимый статус.');
  const cursor=u.searchParams.get('before')||'99999999999~z';const [stamp,id]=cursor.split('~');requireValue(/^\d{1,12}$/.test(stamp)&&/^[a-z0-9-]{1,90}$/i.test(id),'Некорректная страница.');
