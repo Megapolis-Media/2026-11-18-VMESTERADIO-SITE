@@ -11,12 +11,16 @@ import {pipeline} from 'node:stream/promises';
 import {openDatabase} from './database.mjs';
 import {authenticate} from './auth.mjs';
 import {createPasswordLogin,passwordLoginEnabled} from './password-login.mjs';
+import {createSupportBridge} from './support-bridge.mjs';
+import {supportConfiguration} from './support-platform.mjs';
 import api from './api.mjs';
 
-const root=fileURLToPath(new URL('../public/',import.meta.url)).replace(/\/$/,'');
+const root=resolve(fileURLToPath(new URL('../public/',import.meta.url)));
 const types={'.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.pdf':'application/pdf','.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4','.woff2':'font/woff2'};
 export async function createApplication(options={}){
  const origin=new URL(options.origin||process.env.PUBLIC_ORIGIN||'https://vmesteradio.ru').origin;
+ const support=supportConfiguration({...(options.supportEnv??process.env),PUBLIC_ORIGIN:origin});
+ const supportBridge=createSupportBridge(support?.origin===origin?support:null);
  const admin=options.admin||process.env.RADIO_ADMIN_EMAIL;
  if(!admin)throw Error('Set RADIO_ADMIN_EMAIL before starting the server.');
  const filename=options.database||process.env.DATABASE_PATH||'./data/radio.sqlite';
@@ -29,12 +33,13 @@ export async function createApplication(options={}){
   minFreeBytes:process.env.MEDIA_STORAGE_MIN_FREE_BYTES,
  });
  const db=openDatabase(filename),attempts=new Map(),authCache=new Map();
- const destination=supportDestination(process.env.SUPPORT_API_URL,process.env.SUPPORT_API_TOKEN);
+ const destination=supportDestination(process.env.SUPPORT_FORWARD_URL,process.env.SUPPORT_FORWARD_TOKEN);
  const server=createServer(async(req,res)=>{
  try{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   const url=new URL(req.url,origin);
   if(url.origin!==origin){res.writeHead(400);res.end();return}
+  if(await supportBridge(req,res,url))return;
   const adminPath=url.pathname.startsWith('/admin')||url.pathname.startsWith('/api/admin/');
   if(passwordLogin&&await passwordLogin.route(req,res,url))return;
   // Identity belongs to this server. Client-supplied identity headers are discarded.
@@ -96,8 +101,9 @@ export async function createApplication(options={}){
   let info;try{info=await stat(path);if(info.isDirectory()){path=resolve(path,'index.html');info=await stat(path)}}catch{res.writeHead(404);res.end();return}
   if(!info.isFile()){res.writeHead(404);res.end();return}
   res.setHeader('Content-Type',types[extname(path)]||'application/octet-stream');
-  if(/^legal\/(rules|consent|privacy)\.docx$/i.test(path.slice(root.length+1))){res.writeHead(404);res.end();return}
-  if(/^legal\/(rules|consent|privacy)\.html$/i.test(path.slice(root.length+1))){
+  const relativePath=path.slice(root.length+1).split(sep).join('/');
+  if(/^legal\/(rules|consent|privacy)\.docx$/i.test(relativePath)){res.writeHead(404);res.end();return}
+  if(/^legal\/(rules|consent|privacy)\.html$/i.test(relativePath)){
    const original=await readFile(path,'utf8');
    const html=original.replace(/<nav>[\s\S]*?<\/nav>/i,'<nav><a href="/#prize" aria-label="Назад к розыгрышу">← Назад</a></nav>');
    res.setHeader('Cache-Control','no-cache');res.end(req.method==='HEAD'?undefined:html);return

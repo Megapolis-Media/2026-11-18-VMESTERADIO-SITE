@@ -1,0 +1,23 @@
+/* Keep the site's fixed controls clear of the standard support launcher. */
+body:has(> megapolis-support:defined) #player.sticky {
+  left: max(18px, env(safe-area-inset-left)) !important;
+  right: auto !important;
+}
+
+body:has(> megapolis-support:defined) .intro-skip {
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 64px);
+}
+
+@media (max-width: 600px) {
+  body:has(> megapolis-support:defined) #player.sticky #radio-button {
+    width: 60px;
+    height: 60px;
+    justify-content: center;
+    padding: 5px;
+    border-radius: 50%;
+  }
+
+  body:has(> megapolis-support:defined) #player.sticky #player-label {
+    display: none;
+  }
+}

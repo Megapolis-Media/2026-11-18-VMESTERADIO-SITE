@@ -17,7 +17,7 @@ export async function supportDesk({show,request,note,esc,current}){
    <span>${delivery[t.delivery]}${t.last_error?' · '+esc(t.last_error):''}</span>
    ${state.ready&&['local','failed'].includes(t.delivery)?'<button data-forward>Передать в Мегаполис Медиа</button>':''}</div></article>`).join('');
   show(`<h1>Техническая поддержка</h1><section class="panel"><h2>Передача в Мегаполис Медиа</h2>
-   <p>${state.ready?'Подключение настроено. Можно передавать заявки вручную или автоматически.':'Для подключения задайте SUPPORT_API_URL и SUPPORT_API_TOKEN на сервере.'}</p>
+   <p>${state.ready?'Можно передавать локальные заявки вручную или автоматически.':'Для передачи локальных заявок задайте SUPPORT_FORWARD_URL и SUPPORT_FORWARD_TOKEN на сервере.'} Переписка из виджета доступна в кабинете Megapolis Support.</p>
    <label><input type="checkbox" id="support-auto" ${state.automatic?'checked':''} ${!state.ready&&!state.automatic?'disabled':''}> Автоматически передавать новые обращения</label></section>
    <div class="row"><h2>Заявки</h2><button id="support-refresh">Обновить</button></div>${rows||'<p class="empty">Обращений пока нет.</p>'}
    ${next?'<button id="support-more">Показать ещё</button>':''}`);

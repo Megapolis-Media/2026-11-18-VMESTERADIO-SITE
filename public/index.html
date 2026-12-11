@@ -15,7 +15,7 @@
   if(status)status.textContent='Не удалось включить демозапись. Попробуйте ещё раз.'});
   };
  }
- addEventListener('error',event=>{if(event.target?.tagName==='SCRIPT')recover()},true);
+ addEventListener('error',event=>{if(event.target?.tagName==='SCRIPT'&&new URL(event.target.src,location.href).origin===location.origin)recover()},true);
  addEventListener('unhandledrejection',recover);
 })();
 </script>
@@ -35,7 +35,7 @@
   scrollTo({top:0,left:0,behavior:'instant'});
  }
 })();
-</script><link rel="stylesheet" href="/runner/modal.css?v=78"><link rel="stylesheet" href="/figma-dec4.css?v=chat93"></head>
+</script><link rel="stylesheet" href="/runner/modal.css?v=78"><link rel="stylesheet" href="/figma-dec4.css?v=chat93"><link rel="stylesheet" href="/support-layout.css"></head>
 <body class="figma-site">
 <button id="motion-toggle" class="animation-toggle" type="button" aria-pressed="true" aria-label="Выключить анимацию" title="Выключить анимацию"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5H10V19H7ZM14 5H17V19H14Z"/></svg></button>
 <header class="header"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВМЕСТЕ<br>РАДИО</span></a><nav aria-label="Основная навигация"><a href="#prize">Розыгрыш</a><a href="#guests">Программа</a><a href="#chat">Чат</a><a href="#game">Играть</a></nav><a class="header-phone" href="tel:88002000830"><small>Прямой эфир</small>8 800 200 08 30</a><button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button></header>
@@ -70,20 +70,7 @@
  <div class="family-gift-art" aria-hidden="true"><img src="/assets/figma-dec4/ca00a.webp" width="1024" height="1024" loading="lazy" decoding="async" alt=""></div>
 </section>
 </main>
-<footer id="legal"><div class="footer-top"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВКУСНО —<br>И ТОЧКА</span></a><a class="megapolis-credit" href="https://megapolis.media/" target="_blank" rel="noopener noreferrer" aria-label="Мегаполис Медиа — перейти на сайт"><span class="mm-logo" role="img" aria-label="Мегаполис Медиа"><img src="/assets/figma-dec4/78383.svg" alt=""><img src="/assets/figma-dec4/15694.svg" alt=""><img src="/assets/figma-dec4/9c143.svg" alt=""></span></a><a class="back-to-top" href="#hero">В начало</a></div><button type="button" class="button" id="open-support">Техническая поддержка</button><p id="legal-copy"></p><p class="copyright">ВМЕСТЕ РАДИО · 2026</p></footer>
-<dialog id="support-dialog" aria-labelledby="support-title">
- <button type="button" id="close-support" aria-label="Закрыть">×</button>
- <h2 id="support-title">Поддержка сайта</h2>
- <form id="support-form">
-  <label>Имя<input name="name" autocomplete="given-name" maxlength="80" required></label>
-  <label>Как с Вами связаться<input name="contact" placeholder="Почта, телефон или Telegram" maxlength="200" required></label>
-  <label>Тема<select name="category"><option value="technical">Техническая проблема</option><option value="production">Вопрос к продюсеру эфира</option></select></label>
-  <label>Описание<textarea name="problem" rows="3" maxlength="3000" required></textarea></label>
-  <button class="button" type="submit">Отправить обращение</button>
- </form>
- <p role="status" id="support-result"></p>
-</dialog><link rel="stylesheet" href="/support.css"><script type="module" src="/support.mjs"></script>
-
+<footer id="legal"><div class="footer-top"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВКУСНО —<br>И ТОЧКА</span></a><a class="megapolis-credit" href="https://megapolis.media/" target="_blank" rel="noopener noreferrer" aria-label="Мегаполис Медиа — перейти на сайт"><span class="mm-logo" role="img" aria-label="Мегаполис Медиа"><img src="/assets/figma-dec4/78383.svg" alt=""><img src="/assets/figma-dec4/15694.svg" alt=""><img src="/assets/figma-dec4/9c143.svg" alt=""></span></a><a class="back-to-top" href="#hero">В начало</a></div><p id="legal-copy"></p><p class="copyright">ВМЕСТЕ РАДИО · 2026</p></footer>
 <div id="rider" aria-hidden="true" hidden><div class="rider-visual"><video id="idle-video" muted playsinline preload="none" poster="/assets/white-v22/snowman-clean-poster.webp" data-src="/assets/white-v22/snowman-clean.mp4?v=fix-v30"></video></div></div>
 <div id="player" class="player"><button id="radio-button" aria-label="Радио ещё не запущено" disabled aria-pressed="false"><span class="play-disk"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5L19 12L8 19Z"/></svg></span><span id="player-label">Слушать «Вместе радио»</span></button><small id="radio-status" hidden></small><small id="site-period"></small></div><audio id="radio-audio" preload="none"></audio><audio id="greeting-audio" preload="none"></audio>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -127,4 +114,7 @@
   queue();
 })();
 </script>
-<noscript><style>.header,.hero-copy,.player,main>.scene{visibility:visible!important;opacity:1!important;pointer-events:auto!important}.intro-sound-control,.motion-controls,.hero-art{display:none!important}</style><p>Для прослушивания радио включите JavaScript.</p></noscript><script type="module" src="/app.mjs?v=chat93"></script><script type="module" src="/runner/modal.js?v=89"></script></body></html>
+<noscript><style>.header,.hero-copy,.player,main>.scene{visibility:visible!important;opacity:1!important;pointer-events:auto!important}.intro-sound-control,.motion-controls,.hero-art{display:none!important}</style><p>Для прослушивания радио включите JavaScript.</p></noscript><script type="module" src="/app.mjs?v=chat93"></script><script type="module" src="/runner/modal.js?v=89"></script>
+<megapolis-support header-color="#005138"></megapolis-support>
+<script type="module" async src="https://help.megapolis.media/websites/widget/v1.js"></script>
+</body></html>

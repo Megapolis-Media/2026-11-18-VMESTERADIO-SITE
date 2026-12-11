@@ -6,6 +6,7 @@ node_modules
 tests
 docs
 artifacts
+work
 *.tar.gz
 *.zip
 *.bundle
