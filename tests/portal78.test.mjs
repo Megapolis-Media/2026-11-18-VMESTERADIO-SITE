@@ -63,3 +63,22 @@ test('draws are private, atomic and idempotent, exclude prior winners and duplic
  assert.deepEqual(await(await call(endpoint,'POST',{id:id(),count:1})).json(),{round:2});
  const final=await list();assert.equal(final.entries.length,4);assert.equal(final.entries.filter(r=>r.round).length,3);assert.equal(final.eligible,0);
 });
+test('likes toggle per browser and listener replies follow moderation',async()=>{
+ const {call}=fixture(),browser=id(),other=id(),parent=id(),child=id();
+ await call('/api/admin/chat','POST',{id:parent,body:'Здравствуйте'});
+ const like=(viewer,liked)=>call('/api/chat/like','PUT',{id:parent,browser:viewer,liked},null);
+ const feed=async(viewer)=>(await call('/api/chat','GET',undefined,null,{'X-Chat-Browser':viewer})).json();
+ await like(browser,true);await like(browser,true);await like(other,true);
+ assert.equal((await feed(browser))[0].likes,2);
+ await like(other,false);assert.equal((await feed(other))[0].liked,0);
+ assert.equal((await feed(browser))[0].liked,1);
+ const reply={browser,id:child,author:'Гость',body:'Спасибо',replyTo:parent,official:1};
+ assert.equal((await call('/api/chat','POST',reply,null)).status,201);
+ assert.equal((await feed(browser)).length,1);
+ await call('/api/admin/chat','PATCH',{id:child,from:'pending',status:'published'});
+ const visible=(await feed(browser)).find(m=>m.id===child);
+ assert.equal(visible.official,0);assert.equal(visible.reply_excerpt,'Здравствуйте');
+ await call('/api/admin/chat','PATCH',{id:parent,from:'published',status:'rejected'});
+ assert.equal((await feed(browser))[0].reply_excerpt,null);
+ assert.equal((await call('/api/chat','POST',{...reply,id:id()},null)).status,404);
+});

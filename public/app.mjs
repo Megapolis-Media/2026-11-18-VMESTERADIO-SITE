@@ -3,7 +3,7 @@ import {installFigmaMusicMotion} from './figma-music.mjs?v=92';
 import {installFigmaScene,installFigmaQuiz} from './figma-dec4.mjs?v=92';
 import {installFigmaFilm} from './figma-film.mjs?v=84';
 import {observeRadioActivity} from './radio-activity.mjs?v=43';
-import {configuration,station,staticView,staticScene,listen,gameEvent} from './station.mjs?v=87';
+import {configuration,station,staticView,staticScene,listen,gameEvent} from './station.mjs?v=chat93';
 import {installPaperWhite} from '/paper-white.mjs?v=fix-v30';
 installPaperWhite();
 import {installMusicReactivity} from '/music-reactivity.mjs?v=92';

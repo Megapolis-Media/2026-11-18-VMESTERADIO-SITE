@@ -43,6 +43,13 @@
       "when": 1796690000000,
       "tag": "0005_raffle",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796960000000,
+      "tag": "0006_chat_likes",
+      "breakpoints": true
     }
   ]
 }
