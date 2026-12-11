@@ -1,14 +1,37 @@
 const button = document.querySelector('#open-support');
-const widget = document.querySelector('megapolis-support');
+const widget = document.querySelector('#footer-support');
 const status = document.querySelector('#support-entry-status');
 const moduleUrl = new URL(document.querySelector('#support-widget-preload').href);
 
-let launcher;
-let expanded = false;
+const footerStyles = new CSSStyleSheet();
+footerStyles.replaceSync(`
+  :host { --green: var(--support-accent, #005138); }
+  .widget { position: static; display: block; width: auto; }
+  .chat-panel {
+    --panel-side: max(24px, env(safe-area-inset-right));
+    --panel-bottom: calc(max(24px, env(safe-area-inset-bottom)) + 100px);
+    position: fixed;
+    z-index: 1000;
+    inset-inline-end: var(--panel-side);
+    bottom: var(--panel-bottom);
+    width: min(404px, calc(100% - 48px));
+    max-height: calc(100dvh - var(--panel-bottom) - 12px);
+  }
+  @media (max-width: 600px) {
+    .chat-panel {
+      --panel-side: max(10px, env(safe-area-inset-right));
+      --panel-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px);
+      width: calc(100% - var(--panel-side) - max(10px, env(safe-area-inset-left)));
+    }
+  }
+  @media (max-height: 420px) {
+    .widget:has(.chat-panel--thread) .launcher { display: inline-flex; }
+  }
+`);
+
 let openRequested = false;
 let moduleFailed = false;
 let slowMessage;
-button.setAttribute('aria-expanded', 'false');
 
 function showStatus(message) {
   status.textContent = message;
@@ -40,29 +63,19 @@ function loadModule(retry = false) {
   document.head.append(script);
 }
 
-function syncLauncher() {
-  // The released widget has an open shadow root but no public open() method.
-  launcher = widget.shadowRoot.querySelector('button.launcher[aria-expanded]');
-  if (!launcher) return;
-  launcher.style.setProperty('display', 'none', 'important');
-  const isOpen = launcher.getAttribute('aria-expanded') === 'true';
-  if (expanded && !isOpen) button.focus({preventScroll: true});
-  if (expanded !== isOpen) button.setAttribute('aria-expanded', String(isOpen));
-  expanded = isOpen;
-
+function showLauncher(launcher) {
+  const restoreFocus = document.activeElement === button;
+  widget.hidden = false;
+  button.hidden = true;
   clearTimeout(slowMessage);
   status.hidden = true;
   if (openRequested) {
     openRequested = false;
-    if (!expanded) launcher.click();
-  }
+    launcher.click();
+  } else if (restoreFocus) launcher.focus({preventScroll: true});
 }
 
 button.addEventListener('click', () => {
-  if (launcher) {
-    launcher.click();
-    return;
-  }
   if (openRequested) return;
   openRequested = true;
   showStatus('Загружаем поддержку…');
@@ -71,11 +84,18 @@ button.addEventListener('click', () => {
 });
 
 customElements.whenDefined('megapolis-support').then(() => {
-  if (!widget.shadowRoot) return;
-  new MutationObserver(syncLauncher).observe(widget.shadowRoot, {
-    childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'],
-  });
-  syncLauncher();
+  const shadow = widget.shadowRoot;
+  if (!shadow) return;
+  shadow.adoptedStyleSheets = [...shadow.adoptedStyleSheets, footerStyles];
+  const observer = new MutationObserver(findLauncher);
+  function findLauncher() {
+    const launcher = shadow.querySelector('button.launcher');
+    if (!launcher) return;
+    observer.disconnect();
+    showLauncher(launcher);
+  }
+  observer.observe(shadow, {childList: true, subtree: true});
+  findLauncher();
 });
 
 loadModule();

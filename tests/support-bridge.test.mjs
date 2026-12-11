@@ -90,7 +90,8 @@ test('site remains available without credentials and serves a single standard wi
   assert.equal(home.status, 200);
   const markup = await home.text();
   assert.equal(markup.match(/<megapolis-support\b/g)?.length, 1);
-  assert.match(markup, /<button[^>]+id="open-support">Техническая поддержка<\/button>/);
+  assert.match(markup, /<div class="footer-support">[\s\S]*?<megapolis-support id="footer-support" hidden><\/megapolis-support>\s*<a class="megapolis-credit"/);
+  assert.equal(markup.match(/\bid="open-support"/g)?.length, 1);
   assert.doesNotMatch(markup, /id="support-form"/);
   const entry = await call('/support-entry.mjs');
   assert.equal(entry.status, 200);

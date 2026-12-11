@@ -1,1 +1,44 @@
-#legal #open-support{display:inline-flex;width:auto;padding:12px 24px;margin:12px 0;min-height:44px;font-size:16px}
+.footer-support {
+  --support-accent: var(--green);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px clamp(10px, 2vw, 28px);
+  max-width: 100%;
+  min-width: 0;
+  order: 2;
+}
+
+.footer-support .megapolis-credit { order: 0; }
+#footer-support { display: inline-block; flex: none; }
+
+#open-support {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--support-accent);
+  color: #fff;
+  font: 650 14px/1.5 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#open-support:focus-visible { outline: 2px solid var(--support-accent); outline-offset: 3px; }
+#open-support svg { width: 17px; height: 17px; }
+#footer-support[hidden], #open-support[hidden], #support-entry-status[hidden] { display: none; }
+
+#support-entry-status {
+  flex-basis: 100%;
+  color: var(--support-accent);
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .footer-support { flex-basis: 100%; }
+}
