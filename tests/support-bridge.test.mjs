@@ -73,7 +73,7 @@ async function fixture(t, enabled = true) {
   t.after(async () => {
     await Promise.all([site.server, platform].map(server => new Promise(resolve => server.close(resolve))));
     site.db.close();
-    await rm(dir, {recursive: true, force: true});
+    await rm(dir, {recursive: true, force: true, maxRetries: 3});
   });
   const call = (path, body, headers) => fetch(siteUrl + path, {
     redirect: 'manual', method: body === undefined ? 'GET' : 'POST',
@@ -90,7 +90,11 @@ test('site remains available without credentials and serves a single standard wi
   assert.equal(home.status, 200);
   const markup = await home.text();
   assert.equal(markup.match(/<megapolis-support\b/g)?.length, 1);
-  assert.doesNotMatch(markup, /id="(?:open-support|support-form)"/);
+  assert.match(markup, /<button[^>]+id="open-support">Техническая поддержка<\/button>/);
+  assert.doesNotMatch(markup, /id="support-form"/);
+  const entry = await call('/support-entry.mjs');
+  assert.equal(entry.status, 200);
+  assert.match(await entry.text(), /customElements\.whenDefined\('megapolis-support'\)/);
   assert.match(markup, /https:\/\/help\.megapolis\.media\/websites\/widget\/v1\.js/);
   assert.equal((await call('/.well-known/support-bridge.json?challenge=demo-1234')).status, 503);
   assert.equal((await call('/support-api/session')).status, 503);
