@@ -70,7 +70,12 @@
  <div class="family-gift-art" aria-hidden="true"><img src="/assets/figma-dec4/ca00a.webp" width="1024" height="1024" loading="lazy" decoding="async" alt=""></div>
 </section>
 </main>
-<footer id="legal"><div class="footer-top"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВКУСНО —<br>И ТОЧКА</span></a><a class="megapolis-credit" href="https://megapolis.media/" target="_blank" rel="noopener noreferrer" aria-label="Мегаполис Медиа — перейти на сайт"><span class="mm-logo" role="img" aria-label="Мегаполис Медиа"><img src="/assets/figma-dec4/78383.svg" alt=""><img src="/assets/figma-dec4/15694.svg" alt=""><img src="/assets/figma-dec4/9c143.svg" alt=""></span></a><a class="back-to-top" href="#hero">В начало</a></div><button type="button" class="button" id="open-support">Техническая поддержка</button><p id="support-entry-status" role="status" hidden></p><p id="legal-copy"></p><p class="copyright">ВМЕСТЕ РАДИО · 2026</p></footer>
+<footer id="legal"><div class="footer-top"><a class="brand" href="#hero"><img src="/assets/fonts/brand.svg" alt="Вкусно — и точка"><span>ВКУСНО —<br>И ТОЧКА</span></a><div class="footer-support">
+<button type="button" id="open-support"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M4 3.5h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5l-4.5 3v-3H4a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Z" stroke="currentColor" stroke-linejoin="round"/></svg>Поддержка</button>
+<megapolis-support id="footer-support" hidden></megapolis-support>
+<a class="megapolis-credit" href="https://megapolis.media/" target="_blank" rel="noopener noreferrer" aria-label="Мегаполис Медиа — перейти на сайт"><span class="mm-logo" role="img" aria-label="Мегаполис Медиа"><img src="/assets/figma-dec4/78383.svg" alt=""><img src="/assets/figma-dec4/15694.svg" alt=""><img src="/assets/figma-dec4/9c143.svg" alt=""></span></a>
+<p id="support-entry-status" role="status" hidden></p>
+</div><a class="back-to-top" href="#hero">В начало</a></div><p id="legal-copy"></p><p class="copyright">ВМЕСТЕ РАДИО · 2026</p></footer>
 <div id="rider" aria-hidden="true" hidden><div class="rider-visual"><video id="idle-video" muted playsinline preload="none" poster="/assets/white-v22/snowman-clean-poster.webp" data-src="/assets/white-v22/snowman-clean.mp4?v=fix-v30"></video></div></div>
 <div id="player" class="player"><button id="radio-button" aria-label="Радио ещё не запущено" disabled aria-pressed="false"><span class="play-disk"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5L19 12L8 19Z"/></svg></span><span id="player-label">Слушать «Вместе радио»</span></button><small id="radio-status" hidden></small><small id="site-period"></small></div><audio id="radio-audio" preload="none"></audio><audio id="greeting-audio" preload="none"></audio>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -115,6 +120,5 @@
 })();
 </script>
 <noscript><style>.header,.hero-copy,.player,main>.scene{visibility:visible!important;opacity:1!important;pointer-events:auto!important}.intro-sound-control,.motion-controls,.hero-art{display:none!important}</style><p>Для прослушивания радио включите JavaScript.</p></noscript><script type="module" src="/app.mjs?v=chat93"></script><script type="module" src="/runner/modal.js?v=89"></script>
-<megapolis-support header-color="#005138"></megapolis-support>
 <script type="module" src="/support-entry.mjs"></script>
 </body></html>
