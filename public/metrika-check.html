@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://mc.yandex.ru/metrika/tag.js; form-action 'none'; base-uri 'none'">
+<title>Проверка Яндекс.Метрики</title>
+</head>
+<body>
+<script>
+(() => {
+  const id = location.hash.slice(1);
+  if (self.origin !== 'null' || self === parent || !/^[1-9][0-9]{0,11}$/.test(id)) return;
+  const report = status => parent.postMessage({type: 'metrika-check', id, status}, '*');
+  document.addEventListener('yacounter' + id + 'inited', () => report('ready'), {once: true});
+  const ym = window.ym = function () { (ym.a ??= []).push(arguments); };
+  ym.l = Date.now();
+  // The sandbox and CSP isolate the tag and block the collection channels.
+  ym(Number(id), 'init', {
+    defer: true,
+    triggerEvent: true,
+    clickmap: false,
+    trackLinks: false,
+    accurateTrackBounce: false,
+    webvisor: false,
+  });
+  const script = document.createElement('script');
+  script.src = 'https://mc.yandex.ru/metrika/tag.js';
+  script.onload = () => report('loaded');
+  script.onerror = () => report('network-error');
+  document.head.append(script);
+})();
+</script>
+</body>
+</html>

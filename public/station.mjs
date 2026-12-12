@@ -3,13 +3,15 @@ import {broadcastCopy} from './broadcast-copy.mjs';
 import {configureForms} from './site-forms.mjs?v=87';
 import {observeBlocks} from './portal-telemetry.mjs?v=78';
 import {applySiteCopy} from './copy.mjs';
+import {configureMetrika, metrikaGoal as goal} from './metrika.mjs';
+export {goal};
 const $=s=>document.querySelector(s), newId=()=>crypto.randomUUID();
 function read(storage,key,fallback){try{return JSON.parse(storage.getItem(key))??fallback}catch{return fallback}}
 function put(storage,key,value){try{storage.setItem(key,JSON.stringify(value))}catch{}}
 function repository(name){try{return window[name]}catch{return null}}
 const local=repository('localStorage'),session=repository('sessionStorage');
 const browser=read(local,'vr-browser',null)||newId();put(local,'vr-browser',browser);
-let events=read(session,'vr-queue',[]),sending=false,tabVisit,counter='',state;
+let events=read(session,'vr-queue',[]),sending=false,tabVisit,state;
 const store=()=>put(session,'vr-queue',events);
 async function send(){
  if(!events.length||sending)return;sending=true;const batch=events.slice(0,40);
@@ -22,17 +24,12 @@ function visit(){
  const t=Date.now(),v=read(local,'vr-visit',null),fresh=!v||t-v.last>=1800000,entry={id:fresh?newId():v.id,last:t};
  put(local,'vr-visit',entry);if(tabVisit!==entry.id){tabVisit=entry.id;add('visit','site',0,entry.id)}
 }
-export function goal(name){if(counter&&window.ym)window.ym(Number(counter),'reachGoal',name)}
 const rounds={};export function gameEvent(game,finish=false,won=false){
  visit();if(!finish){rounds[game]=newId();add('round',game,0,rounds[game]);goal(game+'_start')}
  else if(rounds[game]){add('finish',game,Number(won&&['grill','descent','hunt'].includes(game)),rounds[game]+'-end');delete rounds[game];goal(game+'_finish')}
 }
-function metrika(id){if(counter===id)return;if(counter&&window.ym)window.ym(Number(counter),'destruct');counter=id;if(!id)return;
- if(!window.ym){const ym=function(){(ym.a??=[]).push(arguments)};ym.l=Date.now();window.ym=ym;const tag=document.createElement('script');tag.async=true;tag.src='https://mc.yandex.ru/metrika/tag.js';document.head.append(tag)}
- window.ym(Number(id),'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false})
-}
 // Standalone kitchen uses the same visit and counter definitions as the site.
-export function gameStation(config){visit();metrika(config.settings.counter)}
+export function gameStation(config){visit();void configureMetrika(config.settings)}
 export function listen(media,subject){
  let active=false,last=0,frac=0,started=false;
  function flush(){if(!active)return;const t=performance.now();frac+=Math.max(0,Math.min(65,(t-last)/1000));last=t;const n=Math.floor(frac);if(n>0){frac-=n;visit();add('listen',subject,n)}}
@@ -70,7 +67,7 @@ function apply(s){
  const hours=clock(start)+'–'+(date(start)===date(end)?'':date(end)+' ')+clock(end)+' МСК';
  if(hours!=='10:00–16:00 МСК')edits['hero.79ed6c2d9e26']??=hours;
  }
- applySiteCopy(edits).then(()=>{if(s.settings.editor){$('#legal-copy').textContent=s.settings.editor.footerText;$('#legal-copy').hidden=!s.settings.editor.footerVisible}}).catch(()=>{});metrika(s.settings.counter);
+ applySiteCopy(edits).then(()=>{if(s.settings.editor){$('#legal-copy').textContent=s.settings.editor.footerText;$('#legal-copy').hidden=!s.settings.editor.footerVisible}}).catch(()=>{});void configureMetrika(s.settings);
  const form=$('#chat-form'),open=s.settings.chatOpen;form.querySelectorAll('input,textarea,button').forEach(el=>el.disabled=!open);
  if(!state||open!==state.settings.chatOpen||s.settings.moderated!==state.settings.moderated)$('#chat-status').textContent=open?(s.settings.moderated?'Сообщения публикуются после проверки.':'Чат открыт.'):'Приём сообщений закрыт.';
  configureForms(s.settings);state=s

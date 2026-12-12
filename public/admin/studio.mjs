@@ -5,12 +5,14 @@ import {runnerEditor,reportDetails,submissionsEditor} from './portal.mjs?v=78';
 import {contentEditor} from './editor.mjs';
 import {BALANCE_FIELDS,balanceFrom} from '../minute-settings.mjs?v=44';
 import {mergeCopy} from './copy-edits.mjs';
+import {metrikaId} from '../metrika.mjs';
+import {checkMetrika, metrikaSnippetLimit, parseMetrikaSnippet} from './metrika-import.mjs';
 const moderationOnly=location.pathname.startsWith('/admin/chat');
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={before:'До эфира',live:'В эфире',after:'После эфира',auto:'По расписанию',demo:'Демотрек',stream:'Прямой поток',off:'Выключено'};
 const blocks={archive:'Аудиоархив',stars:'Звёздные поздравления',prize:'Розыгрыш',guests:'Программа',chat:'Чат',leaders:'Поздравления руководителей',requests:'Стол заказов',quiz:'Тест',game:'Снежный спуск'};
-const pages={overview:'Эфирная',periods:'Периоды сайта',radio:'Радио',texts:'Тексты',materials:'Материалы',appearance:'Оформление',arcade:'Игра · режимы',chat:'Модерация чата',reports:'Статистика',forms:'Заявки и пожелания',raffle:'Розыгрыш ватрушки',support:'Техническая поддержка',metrika:'Яндекс Метрика'};
+const pages={overview:'Эфирная',periods:'Периоды сайта',radio:'Радио',texts:'Тексты',materials:'Материалы',appearance:'Оформление',arcade:'Игра · режимы',chat:'Модерация чата',reports:'Статистика',forms:'Заявки и пожелания',raffle:'Розыгрыш ватрушки',support:'Техническая поддержка',metrika:'Яндекс.Метрика'};
 const paths={overview:'M3 4h8v7H3z M14 4h7v5h-7z M3 14h8v6H3z M14 12h7v8h-7z',periods:'M3 6h18v15H3z M3 10h18 M7 3v5 M17 3v5',radio:'M2 10v4 M6 7v10 M10 3v18 M14 8v8 M18 5v14 M22 10v4',texts:'M3 5h18 M12 5v15 M8 20h8',appearance:'M3 7h18 M3 17h18 M8 4v6 M16 14v6',chat:'M3 4h18v13H9l-5 4v-4H3z',reports:'M3 3v18h18 M7 17v-5 M12 17V7 M17 17v-8',metrika:'M4 19h16 M5 16l5-6 4 2 6-8'};
 paths.support=paths.chat;paths.raffle=paths.reports;paths.forms=paths.chat;paths.arcade=paths.reports;paths.materials=paths.texts;
 const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
@@ -67,7 +69,106 @@ async function texts(token){catalog??=await request('/copy-catalog.json');if(tok
  $('#group').onchange=e=>{editGroup=e.target.value;list()};$('#search').oninput=list;$('#fields').oninput=e=>{if(!e.target.matches('textarea'))return;const k=e.target.closest('[data-key]').dataset.key,f=catalog.find(x=>x.key===k);if(e.target.value===f.value)delete copyDraft[k];else copyDraft[k]=e.target.value;dirty=true};
  $('#fields').onclick=e=>{const b=e.target.closest('button[data-act]');if(!b)return;const row=b.closest('[data-key]'),k=row.dataset.key,t=row.querySelector('textarea');t.value=b.dataset.act==='clear'?'':catalog.find(x=>x.key===k).value;t.dispatchEvent(new Event('input',{bubbles:true}))};click('#save-copy',async()=>{if(await save(v=>v.copy=mergeCopy(copyBase,copyDraft,v.copy))){dirty=false;copyBase={...data.settings.copy};copyDraft={...copyBase}}});list()
 }
-function metrika(){const s=data.settings;show(title('Яндекс Метрика','Подключите счётчик проекта к публичной странице и откройте его отчёты в Яндексе.')+panel('<h2>Счётчик сайта</h2>'+field('Номер счётчика',inp('counter',s.counter,'text','inputmode="numeric" placeholder="Например, 12345678"'),'Пустое поле отключает счётчик. Доступ к отчётам предоставляет владелец в Яндексе.')+'<div class="actions">'+primary('Сохранить счётчик','save-counter')+(s.counter?'<a class="btn" target="_blank" rel="noopener" href="https://metrika.yandex.ru/dashboard?id='+esc(s.counter)+'">Открыть кабинет</a>':'<a class="btn" target="_blank" rel="noopener" href="https://metrika.yandex.ru/">Кабинет Метрики</a>')+'</div>')+panel('<h2>Цели для отчётов</h2><p class="help">В Метрике выберите тип «JavaScript-событие» и укажите идентификатор цели.</p><div class="tablebox"><table><tbody>'+Object.entries({radio_play:'Запуск радио',descent_start:'Старт спуска',descent_finish:'Финиш спуска',hunt_start:'Старт платформера',hunt_finish:'Финиш платформера',grill_start:'Начало смены',grill_finish:'Финал смены',quiz_start:'Начало теста',quiz_finish:'Результат теста',chat_submit:'Отправка сообщения'}).map(([k,l])=>'<tr><td>'+l+'</td><td><code>'+k+'</code></td></tr>').join('')+'</tbody></table></div>'));click('#save-counter',async()=>{if(await save(v=>v.counter=$('#counter').value.trim()))metrika()})}
+function metrika(){
+ const s=data.settings;
+ const goals={radio_play:'Запуск радио',descent_start:'Старт спуска',descent_finish:'Финиш спуска',hunt_start:'Старт платформера',hunt_finish:'Финиш платформера',grill_start:'Начало смены',grill_finish:'Финал смены',quiz_start:'Начало теста',quiz_finish:'Результат теста',chat_submit:'Отправка сообщения'};
+ show(title(pages.metrika,'Счётчик для публичного сайта. Встроенная статистика работает отдельно.')+
+  panel('<h2>Счётчик сайта</h2><form id="metrika-form" novalidate>'+
+   field('Номер счётчика',inp('counter',s.counter,'text','inputmode="numeric" autocomplete="off" aria-describedby="counter-status"'))+
+   '<p id="counter-status" class="help" role="status" hidden></p>'+
+   switcher('counter-enabled','Яндекс.Метрика включена',s.counterEnabled,'Собирать визиты и события публичного сайта.')+
+   switcher('counter-webvisor','Вебвизор',s.counterWebvisor,'Записывать взаимодействия посетителей с публичной страницей.')+
+   field('Импорт TXT-сниппета','<input id="counter-file" type="file" accept=".txt,text/plain" aria-describedby="counter-import-status">','Загрузите стандартный код из Яндекс.Метрики. Изменения вступят в силу после сохранения.')+
+   '<p id="counter-import-status" class="help" role="status" hidden></p><div class="actions">'+
+   '<button class="primary" type="submit">Сохранить настройки</button><button type="button" id="check-counter">Проверить подключение</button>'+
+   '<a id="metrika-cabinet" class="btn" target="_blank" rel="noopener">Открыть кабинет</a></div>'+
+   '<p id="counter-check-status" class="help" role="status" hidden></p></form>')+
+  panel('<h2>Цели для отчётов</h2><p class="help">В Метрике выберите тип «JavaScript-событие» и укажите идентификатор цели.</p><div class="tablebox"><table><tbody>'+
+   Object.entries(goals).map(([key,label])=>'<tr><td>'+label+'</td><td><code>'+key+'</code></td></tr>').join('')+
+   '</tbody></table></div>'));
+ const form=$('#metrika-form'),counter=$('#counter'),enabled=$('#counter-enabled'),webvisor=$('#counter-webvisor');
+ const file=$('#counter-file'),link=$('#metrika-cabinet'),check=$('#check-counter');
+ const counterStatus=$('#counter-status'),importStatus=$('#counter-import-status'),checkStatus=$('#counter-check-status');
+ function status(node,message,error=false){
+  node.textContent=message;
+  node.hidden=!message;
+  node.classList.toggle('metrika-error',error);
+ }
+ function updateLink(){
+  const id=counter.value.trim();
+  link.href='https://metrika.yandex.ru/'+(metrikaId.test(id)?'dashboard?id='+id:'');
+ }
+ function validateCounter(required){
+  const id=counter.value.trim();
+  const message=!id&&required?'Укажите номер счётчика.':id&&!metrikaId.test(id)?'Введите от 1 до 12 цифр. Номер должен начинаться с ненулевой цифры.':'';
+  counter.setAttribute('aria-invalid',String(Boolean(message)));
+  status(counterStatus,message,true);
+  return !message;
+ }
+ let edits=0;
+ function changed(){
+  edits++;
+  updateLink();
+  status(checkStatus,'');
+ }
+ updateLink();
+ counter.oninput=()=>{changed();status(importStatus,'');if(counter.getAttribute('aria-invalid')==='true')validateCounter(enabled.checked);};
+ counter.onblur=()=>validateCounter(enabled.checked);
+ enabled.onchange=()=>{changed();validateCounter(enabled.checked);};
+ webvisor.onchange=()=>{changed();status(importStatus,'');};
+ file.onchange=async()=>{
+  const selected=file.files[0];
+  if(!selected)return;
+  const version=++edits;
+  try{
+   if(selected.size>metrikaSnippetLimit)throw Error('Размер TXT-файла должен быть до 64 КБ.');
+   const imported=parseMetrikaSnippet(await selected.text());
+   if(version!==edits)return;
+   counter.value=imported.id;
+   if(imported.webvisor!==undefined)webvisor.checked=imported.webvisor;
+   changed();
+   validateCounter(enabled.checked);
+   file.removeAttribute('aria-invalid');
+   const flag=imported.webvisor===undefined?'в коде не задан, значение в форме сохранено':imported.webvisor?'включён':'выключен';
+   status(importStatus,'Найден счётчик '+imported.id+'. Вебвизор '+flag+'. Проверьте и сохраните настройки.');
+  }catch(error){
+   if(version!==edits)return;
+   file.setAttribute('aria-invalid','true');
+   status(importStatus,error.message||'Не удалось прочитать TXT-файл.',true);
+  }
+ };
+ check.onclick=async()=>{
+  if(!validateCounter(true)){counter.focus();return;}
+  const id=counter.value.trim(),version=edits;
+  check.disabled=true;
+  status(checkStatus,'Проверяем счётчик '+id+'…');
+  const result=await checkMetrika(id,()=>{
+   if(version===edits)status(checkStatus,'Скрипт загружен. Ждём инициализацию счётчика '+id+'…');
+  });
+  check.disabled=false;
+  if(version!==edits)return;
+  const results={
+   ready:'Скрипт загружен, счётчик '+id+' инициализирован в тестовом режиме. Поступление визитов проверяйте в кабинете.',
+   'network-error':'Счётчик '+id+'. Скрипт Яндекса не загрузился. Проверьте сеть и блокировщик.',
+   'load-timeout':'Счётчик '+id+'. Истекло время ожидания загрузки скрипта.',
+   'init-timeout':'Счётчик '+id+'. Скрипт загружен, но Яндекс не подтвердил инициализацию в тестовом режиме.',
+  };
+  status(checkStatus,results[result],result!=='ready');
+ };
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(!validateCounter(enabled.checked)){counter.focus();return;}
+  const controls=[counter,enabled,webvisor,file,form.querySelector('[type="submit"]')];
+  controls.forEach(control=>control.disabled=true);
+  try{
+   if(await save(settings=>{
+    settings.counter=counter.value.trim();
+    settings.counterEnabled=enabled.checked;
+    settings.counterWebvisor=webvisor.checked;
+   },'Настройки Яндекс.Метрики сохранены')&&form.isConnected)metrika();
+  }finally{controls.forEach(control=>control.disabled=false);}
+ };
+}
 async function chat(token){
  let replyTo='';const s=data.settings,manageStaff=!moderationOnly&&!data.passwordOnly;show(title('Модерация чата','Здесь можно проверить сообщения, опубликовать приветы и снять их с сайта.')+(moderationOnly?panel('<p>Приём сообщений · '+(s.chatOpen?'открыт':'закрыт')+' · '+(s.moderated?'с премодерацией':'сразу на сайте')+'</p>'):panel('<p><a href="/admin/chat/">Открыть отдельную панель модератора</a></p>'+switcher('chatOpen','Приём сообщений',s.chatOpen)+switcher('moderated','Премодерация',s.moderated,'Сообщения появляются на сайте после решения модератора.')+primary('Сохранить режим чата','save-chat')))+panel('<h2>Редакция на связи</h2><p class="help">Сообщение появится от имени «Редакция · Вместе радио» на сайте и на экранах игры.</p><p id="reply-target"></p><textarea id="editorial-body" maxlength="1000" rows="3" placeholder="Напишите слушателям"></textarea><div class="actions"><button class="primary" id="send-editorial">Опубликовать от редакции</button><button id="cancel-reply">Сбросить ответ</button></div>')+panel('<h2>Сообщения</h2><div id="queues" class="tabs"></div><div id="messages">Загрузка…</div><div id="more"></div><details><summary>Очистка чата</summary><p>Все сообщения будут перемещены в «Скрыты». Их можно опубликовать снова.</p><button id="clear-chat">Скрыть все сообщения</button></details>')+(!manageStaff?'':panel('<h2>Модераторы</h2><p class="help">Дайте сотруднику доступ к закрытому сайту как посетителю и добавьте почту его аккаунта здесь. Он сможет работать с сообщениями через отдельную панель модератора.</p>'+field('Почта сотрудника',inp('moderator-email','','email'))+primary('Добавить модератора','add-mod')+'<div id="staff"></div>')));
  click('#send-editorial',async()=>{await request('/api/admin/chat',{method:'POST',body:JSON.stringify({id:crypto.randomUUID(),body:$('#editorial-body').value,replyTo})});$('#editorial-body').value='';replyTo='';$('#reply-target').textContent='';note('Сообщение редакции опубликовано');queue='published';await items()});click('#cancel-reply',()=>{replyTo='';$('#reply-target').textContent=''});click('#clear-chat',async()=>{await request('/api/admin/chat',{method:'DELETE',body:JSON.stringify({all:true})});note('Сообщения скрыты, архив сохранён');await items()});
