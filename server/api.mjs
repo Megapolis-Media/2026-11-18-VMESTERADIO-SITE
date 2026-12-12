@@ -2,6 +2,7 @@ import {supportRoute} from './support.mjs';
 import {portalRoute,extendedReport,PORTAL_DEFAULTS,BLOCKS} from './portal.mjs';
 import {RUNNER_DEFAULTS,validateSettings as validRunner} from './runner-settings.mjs';
 import {MediaUploadError,uploadMedia} from './media-upload.mjs';
+import {metrikaId} from '../public/metrika.mjs';
 // BEGIN GENERATED MINUTE SCHEMA
 const BALANCE_FIELDS={
  speed1:['Начальная скорость, длин шкалы/сек',.4,.2,.7,.01],speed2:['Средняя скорость',.48,.2,.85,.01],speed3:['Финальная скорость',.56,.2,1,.01],
@@ -22,7 +23,7 @@ export const defaults={
  forms:{prizeOpen:true,requestsOpen:true},runner:structuredClone(RUNNER_DEFAULTS),portal:{...PORTAL_DEFAULTS},arcade:{...BALANCE},mode:'before',start:'2026-12-16T10:00:00+03:00',end:'2026-12-16T16:00:00+03:00',
  stream:'https://m24m128.hostingradio.ru:8074/vkusnoitochkam24m128.mp3',
  profiles:Object.fromEntries(phases.map(p=>[p,sectionDefault()])),
- animation:true,sound:true,skipIntro:false,lite:false,moderated:true,chatOpen:true,counter:'',copy:{}
+ animation:true,sound:true,skipIntro:false,lite:false,moderated:true,chatOpen:true,counter:'',counterEnabled:false,counterWebvisor:false,copy:{}
 };
 const now=()=>Math.floor(Date.now()/1000);
 const uuid=v=>typeof v==='string'&&/^[a-z0-9-]{16,90}$/i.test(v);
@@ -31,6 +32,7 @@ class Problem extends Error{constructor(status,message){super(message);this.stat
 function requireValue(ok,message,status=400){if(!ok)throw new Problem(status,message)}
 export function phase(s,t=Date.now()){return s.mode==='auto'?(t<Date.parse(s.start)?'before':t<Date.parse(s.end)?'live':'after'):s.mode}
 export function upgrade(value){
+ value={...value,counterEnabled:value.counterEnabled??Boolean(value.counter),counterWebvisor:value.counterWebvisor??false};
  if(value.runner && (value.runner.duration!==60 || !value.runner.timeBonus?.interval)){
   const runner=structuredClone(value.runner);
   runner.duration=60;
@@ -62,7 +64,11 @@ function validate(s){
  requireValue(stamp(s.start)&&stamp(s.end)&&Date.parse(s.start)<Date.parse(s.end),'Окончание должно быть позже начала.');
  let url;try{url=new URL(s.stream)}catch{}requireValue(url?.protocol==='https:'&&!url.username&&!url.password&&s.stream.length<2000,'Укажите HTTPS-ссылку на поток.');
  for(const key of ['animation','sound','skipIntro','lite','chatOpen','moderated'])requireValue(typeof s[key]==='boolean','Недопустимый переключатель.');
- requireValue(typeof s.counter==='string'&&/^(|[1-9]\d{0,11})$/.test(s.counter),'Введите числовой номер счётчика.');
+ requireValue(typeof s.counter==='string'&&(s.counter===''||metrikaId.test(s.counter)),'Введите числовой номер счётчика.');
+ s.counterEnabled??=Boolean(s.counter);
+ s.counterWebvisor??=false;
+ requireValue(typeof s.counterEnabled==='boolean'&&typeof s.counterWebvisor==='boolean','Проверьте переключатели Метрики.');
+ requireValue(!s.counterEnabled||s.counter,'Укажите номер счётчика перед включением Метрики.');
  for(const p of phases){const pf=s.profiles?.[p];requireValue(pf&&sources.includes(pf.source)&&Array.isArray(pf.visible)&&pf.visible.length<=blocks.length+1&&pf.visible.every(b=>blocks.includes(b)||b==='archive'),'Проверьте настройки блоков и радио.')}
  requireValue(s.copy&&typeof s.copy==='object'&&!Array.isArray(s.copy)&&Object.keys(s.copy).length<=1600&&Object.entries(s.copy).every(([k,v])=>/^[\w.:-]{1,200}$/.test(k)&&typeof v==='string'&&v.length<=16000),'Некорректный текст или слишком большой объём.');
  s.editor??=structuredClone(defaults.editor);requireValue(validEditor(s.editor),'Проверьте карточки, документы и ссылки на файлы.');

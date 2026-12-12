@@ -8,3 +8,6 @@
 .raffle-stage img{float:right;width:clamp(55px,14vw,130px);height:auto;margin-left:1rem}
 .raffle-stage [role=status]{font-weight:700;color:#005138}
 @media(prefers-reduced-motion:no-preference){.drawing .raffle-stage img{animation:raffle-hop .35s ease-in-out infinite alternate}@keyframes raffle-hop{to{transform:translateY(-9px) rotate(7deg)}}}
+#metrika-form [role="status"]:not([hidden]){margin:8px 0 14px}
+#metrika-form .metrika-error{color:#892e20}
+#metrika-form [aria-invalid="true"]{border-color:#892e20}
