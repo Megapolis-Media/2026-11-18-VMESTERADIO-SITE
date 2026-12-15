@@ -345,14 +345,14 @@
   "group": "Программа",
   "label": "Подпись · строка 1",
   "value": "Telegram / MAX",
-  "selector": "#guests > div > div:nth-of-type(3) > a:nth-of-type(2) > span"
+  "selector": "#guests .participation > a:nth-of-type(2) > span"
  },
  {
   "key": "guests.c06381a21540",
   "group": "Программа",
-  "label": "Подпись · строка 2",
-  "value": "+7 903 006 60 03*",
-  "selector": "#guests > div > div:nth-of-type(3) > a:nth-of-type(2) > span"
+  "label": "Номер Telegram / MAX",
+  "value": "+7 906 703 47 33*",
+  "selector": "#guests .participation > a:nth-of-type(2) > span"
  },
  {
   "key": "guests.a4db398cacfb",

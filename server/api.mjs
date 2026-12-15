@@ -32,6 +32,12 @@ class Problem extends Error{constructor(status,message){super(message);this.stat
 function requireValue(ok,message,status=400){if(!ok)throw new Problem(status,message)}
 export function phase(s,t=Date.now()){return s.mode==='auto'?(t<Date.parse(s.start)?'before':t<Date.parse(s.end)?'live':'after'):s.mode}
 export function upgrade(value){
+ // Ignore a saved copy of the retired messenger number, preserving other editorial overrides.
+ const messengerKey='guests.c06381a21540';
+ if (/^[+]?([78])9030066003[*]?$/.test(String(value.copy?.[messengerKey]??'').replace(/[\s()-]/g,''))) {
+  value={...value,copy:{...value.copy}};
+  delete value.copy[messengerKey];
+ }
  value={...value,counterEnabled:value.counterEnabled??Boolean(value.counter),counterWebvisor:value.counterWebvisor??false};
  if(value.runner && (value.runner.duration!==60 || !value.runner.timeBonus?.interval)){
   const runner=structuredClone(value.runner);
