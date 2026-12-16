@@ -41,6 +41,31 @@ test('pending message is private, moderation rights are limited and revocable',a
  await action('published','rejected');assert.deepEqual((await call('/api/chat')).value,[]);await call('/api/admin/moderators',{method:'DELETE',body:{email:user}});
  assert.equal((await call('/api/admin/chat',{user})).status,403);
 });
+test('public chat loads 60 at a time and paginates older published messages across equal timestamps',async t=>{
+ const {call,env}=fixture();
+ t.after(()=>env.DB.close());
+ const insert=env.DB.prepare('INSERT INTO radio_messages(id,browser,author,body,status,created,changed) VALUES(?,?,?,?,?,?,?)');
+ const id=n=>'chat-message-'+String(n).padStart(4,'0');
+ const timestamp=1800000000;
+ for(let n=1;n<=135;n++)await insert.bind(id(n),'chat-browser-fixture','Читатель','Привет','published',timestamp,timestamp).run();
+ for(const [n,status] of [[136,'pending'],[137,'rejected']])await insert.bind(id(n),'chat-browser-fixture','Читатель','Привет',status,timestamp,timestamp).run();
+ const path='/api/chat';
+ const legacy=(await call(path,{user:null})).value;
+ const first=(await call(path+'?pages=1',{user:null})).value;
+ assert.deepEqual(first.items,legacy);
+ assert.deepEqual(first.items.map(message=>message.id),Array.from({length:60},(_,index)=>id(76+index)));
+ assert.equal(first.next,timestamp+'~'+id(76));
+ // A newer arrival must not move this visitor's boundary for the history request.
+ await insert.bind(id(138),'chat-browser-fixture','Читатель','Новое','published',timestamp+1,timestamp+1).run();
+ const older=cursor=>call(path+'?before='+encodeURIComponent(cursor),{user:null});
+ const second=(await older(first.next)).value;
+ assert.deepEqual(second.items.map(message=>message.id),Array.from({length:60},(_,index)=>id(16+index)));
+ const last=(await older(second.next)).value;
+ assert.deepEqual(last.items.map(message=>message.id),Array.from({length:15},(_,index)=>id(1+index)));
+ assert.equal(last.next,null);
+ assert.equal((await older(timestamp+'~'+id(1))).value.items.length,0);
+ assert.equal((await older('invalid')).status,400);
+});
 test('report deduplicates retried events and period-wide visitors, handles Moscow boundaries and empty days',async()=>{
  const {call,env}=fixture(),browser=crypto.randomUUID(),ev=(kind,subject,quantity=0)=>({id:crypto.randomUUID(),kind,subject,quantity});
  const batch={browser,events:[ev('visit','site'),ev('play','demo'),ev('listen','demo',31),ev('play','stream'),ev('round','grill'),ev('finish','grill',1),ev('round','quiz'),ev('finish','quiz')]};
