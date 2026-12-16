@@ -194,13 +194,24 @@ async function route(req,env){
  const config=state(s,old+1);return json(env.PASSWORD_ONLY?{...config,passwordOnly:true}:config)}
  if(method==='GET'&&path==='/api/chat'){
  const viewer=req.headers.get('x-chat-browser')||'';
+ const before=u.searchParams.get('before');
+ const paged=before!==null||u.searchParams.get('pages')==='1';
+ const cursor=before===null?null:/^(\d{1,12})~([a-z0-9-]{1,90})$/i.exec(before);
+ requireValue(before===null||cursor,'Некорректная страница чата.');
+ const pageSize=60;
  const items=await db.prepare(`SELECT m.id,m.author,m.body,m.created,m.image,m.official,m.reply_to,
   p.author AS reply_author,substr(p.body,1,100) AS reply_excerpt,
   (SELECT count(*) FROM radio_chat_likes WHERE message_id=m.id) AS likes,
   EXISTS(SELECT 1 FROM radio_chat_likes WHERE message_id=m.id AND browser=?) AS liked
   FROM radio_messages m LEFT JOIN radio_messages p ON p.id=m.reply_to AND p.status='published'
-  WHERE m.status='published' ORDER BY m.created DESC,m.id DESC LIMIT 60`).bind(viewer).all();
- return json(items.results.reverse())}
+  WHERE m.status='published' ${cursor?'AND (m.created,m.id)<(?,?)':''}
+  ORDER BY m.created DESC,m.id DESC LIMIT ?`).bind(
+   viewer,...(cursor?[Number(cursor[1]),cursor[2]]:[]),pageSize+Number(paged)
+  ).all();
+ const rows=items.results.slice(0,pageSize).reverse();
+ if(!paged)return json(rows);
+ const first=rows[0];
+ return json({items:rows,next:items.results.length>pageSize?first.created+'~'+first.id:null})}
  if(method==='PUT'&&path==='/api/chat/like'){
  const v=await input(req,1000);
  requireValue(uuid(v.id)&&uuid(v.browser)&&typeof v.liked==='boolean','Некорректная реакция.');
