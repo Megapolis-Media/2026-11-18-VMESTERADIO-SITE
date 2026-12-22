@@ -45,18 +45,10 @@ export async function configuration(){try{const r=await fetch('/api/config',{cac
 const phaseNames={before:'До эфира',live:'В эфире',after:'Эфир завершён'};
 function apply(s){
  window.vmesteSettings=s.settings;window.vmesteStage=s;document.documentElement.classList.toggle('no-sound',!s.settings.sound);
- document.querySelectorAll('main>.scene:not(#hero)').forEach(el=>{el.hidden=!s.settings.profiles[s.active].visible.includes(el.id);for(const a of document.querySelectorAll('a[href="#'+el.id+'"]'))a.hidden=el.hidden});
+ document.querySelectorAll('main>.scene:not(#hero):not(#tv-report)').forEach(el=>{el.hidden=!s.settings.profiles[s.active].visible.includes(el.id);for(const a of document.querySelectorAll('a[href="#'+el.id+'"]'))a.hidden=el.hidden});
  const after=s.active==='after';document.body.classList.toggle('after-broadcast',after);
  $('.after-copy').hidden=!after;
  for(const node of document.querySelectorAll('[data-broadcast]'))node.textContent=broadcastCopy(s.settings,node.dataset.broadcast);
- const recordings=s.settings.editor?.archive||[],archive=$('#archive-recordings'),signature=JSON.stringify(recordings);
- if(archive.dataset.signature!==signature){
-  archive.dataset.signature=signature;archive.replaceChildren();
-  for(const rec of recordings){
-   const card=document.createElement('article'),heading=document.createElement('h3'),audio=document.createElement('audio'),link=document.createElement('a');
-   heading.textContent=rec.name;audio.controls=true;audio.preload='none';audio.src=rec.audio;link.href=rec.audio;link.download=rec.name;link.textContent='Скачать запись';card.append(heading,audio,link);archive.append(card);
-  }
- }
  const phase=$('#site-period');if(phase)phase.textContent=phaseNames[s.active];const edits={...s.settings.copy};
  if(s.settings.start&&s.settings.end){
  const fmt=(v,options)=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',...options}).format(new Date(v));

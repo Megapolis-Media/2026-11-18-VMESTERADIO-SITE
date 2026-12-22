@@ -6,7 +6,7 @@ import {resolve,extname,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Readable} from 'node:stream';
 import {localBucket} from './media-bucket.mjs';
-import {MAX_MEDIA_UPLOAD_BYTES} from './media-upload.mjs';
+import {MEDIA_REQUEST_TIMEOUT_MS} from './media-upload.mjs';
 import {pipeline} from 'node:stream/promises';
 import {openDatabase} from './database.mjs';
 import {authenticate} from './auth.mjs';
@@ -86,12 +86,28 @@ export async function createApplication(options={}){
   }
   if(url.pathname==='/healthz'){await db.prepare('SELECT count(*) n FROM radio_settings').first();res.setHeader('Content-Type','application/json');res.end('{"ok":true}');return}
   if(['/api/','/media/','/chatmedia/'].some(prefix=>url.pathname.startsWith(prefix))){
-   const maxBytes=url.pathname==='/api/admin/media'?MAX_MEDIA_UPLOAD_BYTES:url.pathname==='/api/chat/image'?4*1024*1024:400000;
-   let size=0;const body=[];
-   for await(const chunk of req){size+=chunk.length;if(size>maxBytes){res.writeHead(413);res.end();return}body.push(chunk)}
+   const mediaUpload=url.pathname==='/api/admin/media'&&req.method==='POST';
    const abort=new AbortController();res.once('close',()=>abort.abort());
-   const request=new Request(url,{method:req.method,headers,signal:abort.signal,body:body.length?Buffer.concat(body):undefined});
+   let request;
+   if(mediaUpload){
+    // Construct the stream lazily: reject auth/format without buffering a media upload.
+    const iterator=req.iterator({destroyOnReturn:false});
+    const input=new ReadableStream({
+     async pull(controller){const item=await iterator.next();if(item.done)controller.close();else controller.enqueue(item.value)},
+     cancel(){void iterator.return().catch(()=>{});req.pause()}
+    },{highWaterMark:0});
+    request=new Request(url,{method:req.method,headers,signal:abort.signal,body:input,duplex:'half'});
+   }else{
+    const maxBytes=url.pathname==='/api/chat/image'?4*1024*1024:400000;
+    const body=[];let size=0;
+    const timeout=setTimeout(()=>{if(!req.complete)req.destroy()},30000).unref();
+    try{
+     for await(const chunk of req){size+=chunk.length;if(size>maxBytes){res.writeHead(413);res.end();return}body.push(chunk)}
+    }finally{clearTimeout(timeout)}
+    request=new Request(url,{method:req.method,headers,signal:abort.signal,body:body.length?Buffer.concat(body):undefined});
+   }
    const reply=await api.fetch(request,{DB:db,SUPPORT_DESTINATION:Boolean(destination),BUCKET:bucket,RADIO_ADMIN_EMAIL:admin,ADMIN_ROLE:session?.role,PASSWORD_ONLY:passwordOnly});
+   if(mediaUpload&&!req.readableEnded)res.setHeader('Connection','close');
    res.writeHead(reply.status,Object.fromEntries(reply.headers));if(reply.body)await pipeline(Readable.fromWeb(reply.body),res);else res.end();return
   }
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});res.end();return}
@@ -127,7 +143,7 @@ export async function createApplication(options={}){
   console.error('Request failed',error.message);
   if(!res.headersSent)res.writeHead(500);res.end()
  }});
- server.requestTimeout=30000;server.headersTimeout=10000;
+ server.requestTimeout=MEDIA_REQUEST_TIMEOUT_MS;server.headersTimeout=10000;
  if(destination){
   let active=false;
   const timer=setInterval(async()=>{

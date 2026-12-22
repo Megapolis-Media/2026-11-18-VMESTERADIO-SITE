@@ -1,3 +1,4 @@
+import {TV_DEFAULTS,TV_POSITIONS} from '../public/media-settings.mjs';
 import {supportRoute} from './support.mjs';
 import {portalRoute,extendedReport,PORTAL_DEFAULTS,BLOCKS} from './portal.mjs';
 import {RUNNER_DEFAULTS,validateSettings as validRunner} from './runner-settings.mjs';
@@ -20,6 +21,7 @@ const blocks=['prize','guests','chat','leaders','requests','stars','quiz','game'
 const sectionDefault=()=>({source:'stream',visible:[...blocks]});
 export const defaults={
  editor:{"version": 1, "programmeRevision": 1, "guests": [{"time": "10:30 МСК", "name": "Инна Коротенина", "role": "Старший директор по качеству", "topic": "Об итогах работы с качеством продукции", "photo": "/guests/korotenina.webp"}, {"time": "11:30 МСК", "name": "Павел Розничев", "role": "Директор Корпоративного университета", "topic": "О самых значимых событиях и проектах КУ в 2026 году", "photo": "/guests/roznichev.webp"}, {"time": "12:30 МСК", "name": "Дарья Сапова", "role": "Старший специалист по развитию производства", "topic": "О соревнованиях и проектах для ПБО", "photo": "/guests/sapova.webp"}, {"time": "13:30 МСК", "name": "Анна Кустарёва", "role": "Директор Семейного Дома в Москве Благотворительного фонда «Семья Вместе»", "topic": "Об открытии Семейного Дома в Москве", "photo": "/guests/kustareva.webp"}, {"time": "14:30 МСК", "name": "Мария Жаворонкова", "role": "Менеджер по маркетингу (Новое Меню и инновации)", "topic": "О новинках в меню", "photo": "/guests/zhavoronkova.webp"}, {"time": "15:30 МСК", "name": "Юлия Осина", "role": "Менеджер по производству", "topic": "Об открытии 1000-го ПБО в Ярославле", "photo": "/guests/osina.webp"}], "leaders": [{"name": "Александр Николаевич Говор", "role": "Основатель «Вкусно — и точка»", "photo": "/assets/figma-dec3/b1295.webp", "audio": "/assets/content/govor.mp3", "duration": 28.476675}, {"name": "Олег Пароев", "role": "Генеральный директор", "photo": "/assets/figma-dec3/31b11.webp", "audio": "/assets/content/paroev.mp3", "duration": 38.172875}], "stars": [], "documents": {"rules": "/legal/rules.html", "consent": "/legal/consent.html", "policy": "/legal/privacy.html"}, "footerVisible": true, "footerText": "*Выходя в прямой эфир, отправляя сообщения в мессенджеры Telegram и MAX и/или в чат, вы свободно и своей волей даёте компаниям ООО «Cистема ПБО» (г.Москва, Валовая улица, д. 26), ООО «Технологии - и точка» (115054, г. Москва, ул. Валовая, д. 26),  ООО «ДВРП» (г. Владивосток, Океанский проспект, дом 17, этаж 11, помещение № Т 1/1), ООО «Развитие РОСТ» (111024, г. Москва, ул. Душинская, д. 7, стр. 1), ООО «Кавказ и точка» (ООО «КИТ»), ИНН 0700015813, ОГРН 1240700001805, адрес места нахождения и почтовый адрес 360003, Кабардино-Балкарская Республика, город Нальчик, улица Кирова, дом 1д, этаж 4 помещение 410, ООО «Региональная сеть предприятий питания» (ООО «СПП»), ИНН 7703406825, ОГРН 1167746195011, адрес места нахождения и почтовый адрес: 123112, г. Москва, Пресненская набережная, д.12, ООО «Мегаполис Медиа» (г. Москва, Старопименовский пер., д.8), ООО «Селектел» (196006, г. Санкт-Петербург, ул. Цветочная, д. 21, лит. А) согласие на обработку (сбор, запись, систематизацию, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передачу (предоставление, доступ), обезличивание, блокирование, удаление, уничтожение) персональных данных, указанных в вашем сообщении ( в т.ч. ФИО, сведений о месте работы и должности) в целях участия в акции «Вместе радио». Данное согласие действует до 31 декабря 2026 года и может быть отозвано вами посредством обращения к своему работодателю."},
+ tv:{...TV_DEFAULTS},
  forms:{prizeOpen:true,requestsOpen:true},runner:structuredClone(RUNNER_DEFAULTS),portal:{...PORTAL_DEFAULTS},arcade:{...BALANCE},mode:'before',start:'2026-12-16T10:00:00+03:00',end:'2026-12-16T16:00:00+03:00',
  stream:'https://m24m128.hostingradio.ru:8074/vkusnoitochkam24m128.mp3',
  profiles:Object.fromEntries(phases.map(p=>[p,sectionDefault()])),
@@ -38,7 +40,7 @@ export function upgrade(value){
   value={...value,copy:{...value.copy}};
   delete value.copy[messengerKey];
  }
- value={...value,counterEnabled:value.counterEnabled??Boolean(value.counter),counterWebvisor:value.counterWebvisor??false};
+ value={...value,tv:{...TV_DEFAULTS,...value.tv},counterEnabled:value.counterEnabled??Boolean(value.counter),counterWebvisor:value.counterWebvisor??false};
  if(value.runner && (value.runner.duration!==60 || !value.runner.timeBonus?.interval)){
   const runner=structuredClone(value.runner);
   runner.duration=60;
@@ -77,6 +79,10 @@ function validate(s){
  requireValue(!s.counterEnabled||s.counter,'Укажите номер счётчика перед включением Метрики.');
  for(const p of phases){const pf=s.profiles?.[p];requireValue(pf&&sources.includes(pf.source)&&Array.isArray(pf.visible)&&pf.visible.length<=blocks.length+1&&pf.visible.every(b=>blocks.includes(b)||b==='archive'),'Проверьте настройки блоков и радио.')}
  requireValue(s.copy&&typeof s.copy==='object'&&!Array.isArray(s.copy)&&Object.keys(s.copy).length<=1600&&Object.entries(s.copy).every(([k,v])=>/^[\w.:-]{1,200}$/.test(k)&&typeof v==='string'&&v.length<=16000),'Некорректный текст или слишком большой объём.');
+ s.tv??={...TV_DEFAULTS};
+ const tv=s.tv;
+ requireValue(tv&&typeof tv==='object'&&!Array.isArray(tv)&&typeof tv.enabled==='boolean'&&typeof tv.title==='string'&&tv.title.trim()&&tv.title.length<=120&&Object.hasOwn(TV_POSITIONS,tv.before)&&mediaURL(tv.video)&&mediaURL(tv.cover),'Проверьте название, позицию и файлы ТВ-блока.');
+ s.tv={enabled:tv.enabled,title:tv.title.trim(),before:tv.before,video:tv.video,cover:tv.cover};
  s.editor??=structuredClone(defaults.editor);requireValue(validEditor(s.editor),'Проверьте карточки, документы и ссылки на файлы.');
  s.forms??={prizeOpen:true,requestsOpen:true};requireValue(['prizeOpen','requestsOpen'].every(k=>typeof s.forms[k]==='boolean'),'Проверьте приём заявок.');if(s.forms.prizeOpen)requireValue(['rules','consent','policy'].every(k=>s.editor.documents[k]),'Добавьте правила, согласие и политику перед открытием розыгрыша.');
  s.runner??=structuredClone(RUNNER_DEFAULTS);try{validRunner(s.runner)}catch(e){requireValue(false,e.message)}
@@ -124,8 +130,8 @@ async function route(req,env){
  const u=new URL(req.url),path=u.pathname,method=req.method,db=env.DB;
  if(path==='/api/radio-stream'&&['GET','HEAD'].includes(method))return streamRadio(req,await current(db));
  if(path.startsWith('/media/')&&['GET','HEAD'].includes(method)){
- const key=path.slice(7);if(!/^[a-f0-9-]+\.(mp3|m4a|jpg|png|webp|pdf)$/.test(key)||!env.BUCKET)return new Response('Не найдено',{status:404});
- const obj=await env.BUCKET.get(key,{range:req.headers});if(!obj)return new Response('Не найдено',{status:404});const headers=new Headers({'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff','Accept-Ranges':'bytes'});obj.writeHttpMetadata(headers);headers.set('ETag',obj.httpEtag);if(obj.range){headers.set('Content-Range',`bytes ${obj.range.offset}-${obj.range.offset+obj.range.length-1}/${obj.size}`);headers.set('Content-Length',String(obj.range.length))}else headers.set('Content-Length',String(obj.size));return new Response(method==='HEAD'?null:obj.body,{status:obj.range?206:200,headers});
+ const key=path.slice(7);if(!/^[a-f0-9-]+\.(mp3|m4a|mp4|jpg|png|webp|pdf)$/.test(key)||!env.BUCKET)return new Response('Не найдено',{status:404});
+ const obj=await env.BUCKET.get(key,{range:req.headers});if(!obj)return new Response('Не найдено',{status:404});const headers=new Headers({'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff','Accept-Ranges':'bytes'});obj.writeHttpMetadata(headers);headers.set('ETag',obj.httpEtag);if(obj.invalidRange){headers.set('Content-Range','bytes */'+obj.size);return new Response(null,{status:416,headers})}if(obj.range){headers.set('Content-Range',`bytes ${obj.range.offset}-${obj.range.offset+obj.range.length-1}/${obj.size}`);headers.set('Content-Length',String(obj.range.length))}else headers.set('Content-Length',String(obj.size));return new Response(method==='HEAD'?null:obj.body,{status:obj.range?206:200,headers});
  }
  const isModerator=async()=>{if(env.PASSWORD_ONLY)return env.ADMIN_ROLE==='moderator';const email=req.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();return !!email&&!!await db.prepare('SELECT 1 FROM radio_moderators WHERE email=?').bind(email).first()};
  if(path.startsWith('/chatmedia/'))return await portalRoute(req,env,{db,path,method,u,current,input,requireValue,uuid,now,owner,isModerator});

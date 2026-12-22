@@ -2,7 +2,7 @@ import {raffle} from './raffle.mjs';
 // Server-only portal services. Public media are visible only after moderation.
 const json=(v,s=200)=>Response.json(v,{status:s,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 export const PORTAL_DEFAULTS={timed:true,radio:true,chatScreens:true};
-export const BLOCKS=['hero','archive','prize','guests','chat','leaders','requests','stars','quiz','game','footer'];
+export const BLOCKS=['hero','archive','tv-report','prize','guests','chat','leaders','requests','stars','quiz','game','footer'];
 export async function extendedReport(db,a,b){
  const [blocks,runs,ranking,chat]=await db.batch([
  db.prepare("SELECT subject block,COUNT(DISTINCT browser) visitors,SUM(kind='block_view') views,SUM(kind='block_click') clicks,SUM(CASE WHEN kind='block_time' THEN quantity ELSE 0 END) seconds FROM radio_events WHERE happened>=? AND happened<? AND kind IN ('block_view','block_click','block_time') GROUP BY subject").bind(a,b),
