@@ -75,7 +75,7 @@ function audioUI(){
  $('#play-icon').setAttribute('d',playing?'M6 6H18V18H6Z':'M8 5L19 12L8 19Z');
  const after=window.vmesteStage?.active==='after';
  const key=playing?(button.dataset.audible==='true'?'player.playing':'player.loading'):after?'player.after':'player.idle';
- const caption=radioAvailable&&(recording||video)?'Вернуться к радио':broadcastCopy(window.vmesteSettings,key);
+ const caption=broadcastCopy(window.vmesteSettings,key);
  $('#player-label').textContent=caption;
  button.setAttribute('aria-label',button.disabled?'Радио ещё не запущено':caption);
  const dock=$('#media-dock'),now=$('#media-now');dock.hidden=!(recording||video);
