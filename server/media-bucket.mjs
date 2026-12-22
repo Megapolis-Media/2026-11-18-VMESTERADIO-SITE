@@ -1,4 +1,4 @@
-import {mkdir,open,readFile,readdir,stat,statfs,unlink} from 'node:fs/promises';
+import {mkdir,mkdtemp,open,readFile,readdir,rename,rm,stat,statfs,unlink,writeFile} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import {Readable} from 'node:stream';
 import {join,dirname} from 'node:path';
@@ -20,19 +20,20 @@ export function localBucket(root, options = {}){
  const reserve = byteLimit(options.minFreeBytes, gibibyte, 0);
  let writes = Promise.resolve();
 
- async function assertCapacity(bytes = 1) {
+ async function availableBytes() {
   await mkdir(root, {recursive:true});
   const {bavail, bsize} = await statfs(root, {bigint:true});
-  if (bavail * bsize < BigInt(reserve) + BigInt(bytes)) throw new MediaStorageFull();
+  const diskBytes = bavail * bsize - BigInt(reserve);
   let used = 0;
   for (const entry of await readdir(root, {recursive:true, withFileTypes:true})) {
    if (!entry.isFile()) continue;
    try { used += (await stat(join(entry.parentPath, entry.name))).size; }
    catch (error) { if (error.code !== 'ENOENT') throw error; }
-   if (used + bytes > limit) throw new MediaStorageFull();
+   if (used >= limit) return 0;
   }
-  if (used + bytes > limit) throw new MediaStorageFull();
+  return Math.max(0,Number(diskBytes < BigInt(limit-used) ? diskBytes : BigInt(limit-used)));
  }
+ async function assertCapacity(bytes = 1) {if(await availableBytes()<bytes)throw new MediaStorageFull()}
 
  async function put(key, bytes, meta) {
   const file = join(root, key);
@@ -52,8 +53,25 @@ export function localBucket(root, options = {}){
   }
  }
 
+ // Staging stays on the persistent filesystem. Files are visible through /media/
+ // only after metadata and a UUID name are committed, with no second memory copy.
+ async function stage(action){
+  await assertCapacity();
+  const folder=await mkdtemp(join(root,'.upload-'));
+  try{return await action(folder)}finally{await rm(folder,{recursive:true,force:true})}
+ }
+ function putFile(key, source, meta){
+  const next=writes.then(async()=>{
+   const file=join(root,key),metadata=JSON.stringify(meta);
+   await assertCapacity(Buffer.byteLength(metadata));
+   await writeFile(file+'.json',metadata,{flag:'wx',mode:0o600});
+   try{await rename(source,file)}
+   catch(error){await unlink(file+'.json').catch(()=>{});throw error}
+  });
+  writes=next.catch(()=>{});return next;
+ }
  return {
-  assertCapacity,
+  assertCapacity,availableBytes,stage,putFile,
   put(key, bytes, meta){
    const next = writes.then(() => put(key, bytes, meta));
    writes = next.catch(() => {});
@@ -71,7 +89,7 @@ export function localBucket(root, options = {}){
      const end=match[1]&&match[2]?Math.min(size-1,Number(match[2])):size-1;
      if(start<=end&&start<size)range={offset:start,length:end-start+1};
     }
-    return {size,range,httpEtag:'"'+key+'"',writeHttpMetadata:h=>h.set('Content-Type',type),
+    return {size,range,invalidRange:options.range?.has('range')&&!range,httpEtag:'"'+key+'"',writeHttpMetadata:h=>h.set('Content-Type',type),
      get body(){return Readable.toWeb(createReadStream(path,range?{start:range.offset,end:range.offset+range.length-1}:{}))}};
    }catch(error){if(error.code==='ENOENT')return null;throw error}
   }

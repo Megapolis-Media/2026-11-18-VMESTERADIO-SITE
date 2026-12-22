@@ -86,6 +86,6 @@ test('large pictures and audio are saved in optimized formats without the origin
   assert.ok((await stat(join(root, sound))).size < (await stat(mp3)).size);
   assert.equal((await readdir(root)).length, 6);
   await assert.rejects(uploadMedia(request('image/png', Buffer.from('not an image')), bucket), {status: 422});
-  await assert.rejects(uploadMedia(request('video/mp4', Buffer.from('unsupported')), bucket), {status: 415});
+  await assert.rejects(uploadMedia(request('video/mp4', Buffer.from('unsupported')), bucket), {status: 422});
   assert.equal((await readdir(root)).length, 6);
 });

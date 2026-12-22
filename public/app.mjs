@@ -1,9 +1,11 @@
+import {mediaPlayback,transport} from './media-playback.mjs';
+import {tvPlayer} from './tv-player.mjs';
 import {broadcastCopy} from './broadcast-copy.mjs';
 import {installFigmaMusicMotion} from './figma-music.mjs?v=92';
 import {installFigmaScene,installFigmaQuiz} from './figma-dec4.mjs?v=92';
 import {installFigmaFilm} from './figma-film.mjs?v=84';
 import {observeRadioActivity} from './radio-activity.mjs?v=43';
-import {configuration,station,staticView,staticScene,listen,gameEvent} from './station.mjs?v=chat93';
+import {configuration,station,staticView,staticScene,listen,gameEvent} from './station.mjs?v=media1';
 import {installPaperWhite} from '/paper-white.mjs?v=fix-v30';
 installPaperWhite();
 import {installMusicReactivity} from '/music-reactivity.mjs?v=92';
@@ -33,33 +35,111 @@ $('#prize-submit').disabled=true;
 $('#prize-form').onsubmit=e=>{e.preventDefault();$('#prize-status').textContent='Приём заявок пока закрыт.'};
 $('#chat-form').onsubmit=e=>{e.preventDefault();$('#chat-status').textContent='Сообщение не отправлено: чат ещё не открыт. Текст сохранён в поле.'};
 $('#request-form').onsubmit=e=>{e.preventDefault();$('#request-status').textContent='Музыкальное пожелание не отправлено: стол заказов ещё не открыт.'};
-// Audio owns one radio element and one greeting element for the whole document.
-const demoRadio=$('#radio-audio'),liveRadio=document.createElement('audio'),greeting=$('#greeting-audio');liveRadio.preload='none';liveRadio.id='radio-live';liveRadio.setAttribute('playsinline','');document.body.append(liveRadio);let radio=demoRadio;let resumeRadio=false,currentGreeting=-1,radioRequested=false;
+// Keep the verified radio transports and telemetry. A shared audio transport
+// handles every recording, and a single controller arbitrates audio and video.
+const demoRadio=$('#radio-audio'),liveRadio=document.createElement('audio'),greeting=$('#greeting-audio');
+liveRadio.preload='none';liveRadio.id='radio-live';liveRadio.setAttribute('playsinline','');
+document.body.append(liveRadio);
+let radio=demoRadio,radioAvailable=false,selectedRecording=null;
+const winterSound=new WinterSound({busy:()=>playback.busy});
+const playback=mediaPlayback({change:audioUI,silence:()=>{winterSound.stopAll();cinematic?.silence()}});
+const tv=tvPlayer(playback,toast);
+const updateDock=transport($('#media-audio-controls'),{medium:()=>greeting,toggle:()=>selectedRecording&&playRecording(selectedRecording)});
+for(const medium of [demoRadio,liveRadio,greeting])playback.register(medium);
+for(const event of ['timeupdate','durationchange','loadedmetadata'])greeting.addEventListener(event,updateDock);
 listen(demoRadio,'demo');listen(liveRadio,'stream');
 for(const medium of [demoRadio,liveRadio])observeRadioActivity(medium,active=>{if(medium===radio){$('#radio-button').dataset.audible=String(active);audioUI()}});
-const winterSound=new WinterSound({busy:()=>!radio.paused||!greeting.paused});
-for(const audio of [demoRadio,liveRadio,greeting])audio.addEventListener('play',()=>{winterSound.stopAll();cinematic?.silence()});
+$('#media-back').onclick=()=>$('#tv-report').scrollIntoView({block:'start'});
 let sourceKey='';
 function selectSource(config){
  const mode=config.source,available=config.settings.sound&&mode!=='off';
  const key=[mode,mode==='stream'?config.settings.stream:'',available].join('|');
  if(key===sourceKey)return;sourceKey=key;
- const playing=!radio.paused;radio.pause();$('#radio-button').dataset.audible='false';
- if(!available){radioRequested=false;resumeRadio=false}
- radio=mode==='stream'?liveRadio:demoRadio;
+ const playing=!radio.paused;playback.pause(radio);$('#radio-button').dataset.audible='false';
+ radio=mode==='stream'?liveRadio:demoRadio;radioAvailable=available;
  if(mode==='demo'&&!demoRadio.hasAttribute('src'))demoRadio.src='/assets/radio-demo.mp3';
  if(mode==='stream'&&(liveRadio.dataset.stream!==config.settings.stream||liveRadio.getAttribute('src')!=='/api/radio-stream')){liveRadio.dataset.stream=config.settings.stream;liveRadio.src='/api/radio-stream';}
  if(mode!=='stream'&&liveRadio.hasAttribute('src')){liveRadio.removeAttribute('src');liveRadio.load()}
  C.event.streamUrl=mode==='stream'?config.settings.stream:null;
  $('#radio-button').disabled=!available;
  $('#radio-status').textContent=!config.settings.sound?'Звук отключён':mode==='off'?'Радио ещё не запущено':mode==='demo'?'В эфирном плеере · демотрек':'';
- if(!config.settings.sound){greeting.pause();winterSound.disable();cinematic?.silence();document.querySelectorAll('video').forEach(v=>v.muted=true)}
+ if(!config.settings.sound){stopRecording();playback.pause(tv.video);winterSound.disable();cinematic?.silence()}
  if(playing&&available)playRadio();if(window.__siteQA)window.__siteQA.radio=radio;audioUI()
 }
-function audioUI(){const playing=!radio.paused;$('#radio-button').setAttribute('aria-pressed',String(playing));$('#radio-button').setAttribute('aria-label',$('#radio-button').disabled?'Радио ещё не запущено':playing?'Остановить радио':C.event.streamUrl?'Слушать радио':'Слушать демозапись');$('#play-icon').setAttribute('d',playing?'M6 6H18V18H6Z':'M8 5L19 12L8 19Z');const after=window.vmesteStage?.active==='after';const key=playing?($('#radio-button').dataset.audible==='true'?'player.playing':'player.loading'):after?'player.after':'player.idle';const caption=broadcastCopy(window.vmesteSettings,key);$('#player-label').textContent=caption;if(!$('#radio-button').disabled)$('#radio-button').setAttribute('aria-label',caption);$$('.greeting-button').forEach((b,i)=>{const on=i===currentGreeting&&!greeting.paused;b.innerHTML=on?pauseIcon:playIcon;b.setAttribute('aria-label',(on?'Приостановить':'Слушать')+' поздравление '+(C.greetings[i]?.name||''));b.setAttribute('aria-pressed',String(on))})}
-async function playRadio(){if($('#radio-button').disabled)return;music?.unlock();try{if(radio===liveRadio&&radio.paused)radio.load();await radio.play()}catch{toast('Нажми кнопку радио, чтобы продолжить прослушивание.')}audioUI()}
-$('#radio-button').onclick=async()=>{radioChoice(radio.paused);if(!radio.paused){radioRequested=false;resumeRadio=false;radio.pause()}else{radioRequested=true;resumeRadio=false;greeting.pause();currentGreeting=-1;await playRadio()}audioUI()};
-async function finishGreeting(){const shouldResume=resumeRadio&&radioRequested;resumeRadio=false;currentGreeting=-1;if(shouldResume)await playRadio();audioUI()}
+function recordingKey(r){return JSON.stringify([r.section,r.name,r.url])}
+function audioUI(){
+ const recording=playback.current===greeting&&selectedRecording,
+  video=playback.current===tv.video&&!tv.video.paused&&!tv.video.ended,
+  playing=!radio.paused&&!radio.ended,button=$('#radio-button');
+ button.setAttribute('aria-pressed',String(playing));
+ $('#play-icon').setAttribute('d',playing?'M6 6H18V18H6Z':'M8 5L19 12L8 19Z');
+ const after=window.vmesteStage?.active==='after';
+ const key=playing?(button.dataset.audible==='true'?'player.playing':'player.loading'):after?'player.after':'player.idle';
+ const caption=broadcastCopy(window.vmesteSettings,key);
+ $('#player-label').textContent=caption;
+ button.setAttribute('aria-label',button.disabled?'Радио ещё не запущено':caption);
+ const dock=$('#media-dock'),now=$('#media-now');dock.hidden=!(recording||video);
+ const label=recording?recording.name:video?$('#tv-report-title').textContent:'';
+ if(now.textContent!==label)now.textContent=label;
+ $('#media-audio-controls').hidden=!recording;$('#media-back').hidden=!video;updateDock();
+ for(const b of $$('[data-recording-key]')){
+  const on=Boolean(recording&&b.dataset.recordingKey===recordingKey(recording)&&!greeting.paused);
+  if(b.getAttribute('aria-pressed')!==String(on)){
+   b.innerHTML=on?pauseIcon:playIcon;
+   b.setAttribute('aria-label',(on?'Приостановить: ':'Слушать: ')+b.dataset.recordingTitle);
+   b.setAttribute('aria-pressed',String(on));
+  }
+ }
+}
+async function playRadio(){
+ if(!radioAvailable)return;
+ music?.unlock();const medium=radio;
+ try{if(medium===liveRadio&&medium.paused)medium.load();await playback.start(medium)}catch{toast('Нажми кнопку радио, чтобы продолжить прослушивание.')}
+ audioUI()
+}
+$('#radio-button').onclick=async()=>{
+ radioChoice(radio.paused);
+ if(!radio.paused)playback.pause(radio);else await playRadio();
+ audioUI()
+};
+function stopRecording(){
+ if(!selectedRecording)return;
+ selectedRecording=null;playback.pause(greeting);greeting.removeAttribute('src');greeting.load()
+}
+async function playRecording(item){
+ if(!window.vmesteSettings.sound||!item.url)return;
+ const already=selectedRecording&&recordingKey(selectedRecording)===recordingKey(item);
+ if(already&&!greeting.paused&&!greeting.ended){playback.pause(greeting);return}
+ if(!already){playback.pause(greeting);selectedRecording=item;greeting.src=item.url}
+ if(greeting.ended)greeting.currentTime=0;
+ try{await playback.start(greeting)}catch{toast('Не удалось запустить запись. Попробуй ещё раз.')}
+}
+function recordButton(b,item){
+ b.dataset.recordingKey=recordingKey(item);b.dataset.recordingTitle=item.name;b.dataset.mediaAvailable=String(Boolean(item.url));b.disabled=!item.url;
+ b.onclick=()=>playRecording(item);b.innerHTML=playIcon;b.setAttribute('aria-label','Слушать: '+item.name);
+ b.setAttribute('aria-pressed','false');
+}
+function renderArchive(settings){
+ const list=settings.editor?.archive||[],archive=$('#archive-recordings'),signature=JSON.stringify(list);
+ if(archive.dataset.signature===signature)return;
+ archive.dataset.signature=signature;archive.replaceChildren();
+ for(const rec of list){
+  const card=el('article'),heading=el('h3','',rec.name),b=el('button','audio-play archive-play'),link=el('a','','Скачать запись');
+  b.type='button';recordButton(b,{section:'archive',name:rec.name,url:rec.audio});
+  link.href=rec.audio;link.download=rec.name;card.append(heading,b,link);archive.append(card);
+ }
+}
+function syncMedia(config){
+ const {settings,active}=config;
+ tv.apply(settings);renderArchive(settings);
+ if(selectedRecording&&!settings.profiles[active].visible.includes(selectedRecording.section))stopRecording();
+ if(selectedRecording){
+  const rows=selectedRecording.section==='archive'?settings.editor?.archive:settings.editor?.leaders;
+  if(!rows?.some(r=>r.name===selectedRecording.name&&r.audio===selectedRecording.url))stopRecording();
+ }
+ for(const b of $$('[data-recording-key]'))b.disabled=!settings.sound||b.dataset.mediaAvailable!=='true';
+ audioUI();
+}
 function renderMaterials(settings){
  const editor=settings.editor;if(!editor)return;
  for(const link of $$('[data-consent]')){const url=editor.documents[link.dataset.consent];if(url)link.href=url;else link.removeAttribute('href')}
@@ -68,32 +148,33 @@ function renderMaterials(settings){
  C.greetings=editor.leaders;$('#leaders-grid').replaceChildren();
  C.greetings.forEach((p,i)=>{const card=el('article','leader'),photo=el('div','portrait');if(p.photo){const img=el('img');img.src=p.photo;img.alt=p.name;img.loading='lazy';photo.append(img)}
  {const deco=el('img','headphones-art');deco.src='/assets/figma-dec3/eb424.webp';deco.alt='';deco.loading='lazy';photo.append(deco)}
- const controls=el('div','greeting-controls'),b=el('button','audio-play greeting-button');b.innerHTML=playIcon;b.disabled=!p.audio;b.setAttribute('aria-label','Слушать поздравление '+p.name);b.setAttribute('aria-pressed','false');
- b.onclick=async()=>{if(!window.vmesteSettings.sound||!p.audio)return;if(currentGreeting===i&&!greeting.paused){greeting.pause();await finishGreeting();return}if(currentGreeting!==i){if(currentGreeting<0)resumeRadio=!radio.paused;radio.pause();greeting.pause();greeting.src=p.audio;currentGreeting=i}try{await greeting.play()}catch{toast('Не удалось начать поздравление. Нажми ещё раз.')}audioUI()};
+ const controls=el('div','greeting-controls'),b=el('button','audio-play greeting-button');b.type='button';recordButton(b,{section:'leaders',name:p.name,url:p.audio});
  const duration=el('span','duration',!p.audio?'Запись готовится':p.duration?Math.floor(p.duration/60)+':'+Math.floor(p.duration%60).toString().padStart(2,'0'):'');controls.append(b,duration);card.append(photo,el('h3','',p.name),el('p','',p.role),controls);$('#leaders-grid').append(card)});
 }
 renderMaterials(initial.settings);
-greeting.addEventListener('ended',finishGreeting);greeting.addEventListener('error',()=>{toast('Запись временно недоступна.');finishGreeting()});for(const medium of [demoRadio,liveRadio]){['play','pause','ended'].forEach(e=>medium.addEventListener(e,audioUI));medium.addEventListener('error',()=>{if(medium===radio&&medium.getAttribute('src'))toast(medium===liveRadio?'Прямой поток пока недоступен. Попробуйте позже.':'Аудио временно недоступно. Попробуй ещё раз.')})}
+greeting.addEventListener('error',()=>{if(selectedRecording)toast('Запись временно недоступна.')});for(const medium of [demoRadio,liveRadio]){['play','pause','ended'].forEach(e=>medium.addEventListener(e,audioUI));medium.addEventListener('error',()=>{if(medium===radio&&medium.getAttribute('src'))toast(medium===liveRadio?'Прямой поток пока недоступен. Попробуйте позже.':'Аудио временно недоступно. Попробуй ещё раз.')})}
 installFigmaQuiz({content:C.quiz,gameEvent});
 // A real WebGL game; approved decorative scenes remain Seedance.
 import {saveRadio,takeRadio,seekDemo,radioChoice} from './game/handoff.js';
 selectSource(initial);
 station(initial,(next,prev)=>{
- selectSource(next);audioUI();
- if(JSON.stringify(next.settings.editor)!==JSON.stringify(prev.settings.editor)){greeting.pause();finishGreeting();renderMaterials(next.settings)}
+ selectSource(next);
+ if(JSON.stringify(next.settings.editor)!==JSON.stringify(prev.settings.editor))renderMaterials(next.settings);
+ syncMedia(next);
  if(staticView(next)!==staticView(prev)){location.reload();return}
  if(next.settings.skipIntro&&!prev.settings.skipIntro&&cinematic?.active)cinematic.finish();
 });
+syncMedia(initial);
 function returnFromPark(){
  const handoff=takeRadio('landing');if(!handoff)return;
  radio.volume=handoff.volume??1;if(handoff.source==='demo'&&window.vmesteStage.source==='demo')seekDemo(radio,handoff.time);
- radioRequested=handoff.playing;if(radioRequested&&!$('#radio-button').disabled)playRadio();else radio.pause();
+ if(handoff.playing&&radioAvailable)playRadio();else playback.pause(radio);
 }
 returnFromPark();addEventListener('pageshow',e=>{if(e.persisted)returnFromPark()});
 for(const link of document.querySelectorAll('a[href="/game/"]'))link.addEventListener('click',e=>{
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;saveRadio('game',window.vmesteStage.source,radio);});
 if(document.body.classList.contains('figma-site')){
- const hasPrize=!$('#prize').hidden;installFigmaScene({refresh:audioUI,reduced:false,cinematic:hasPrize});window.__siteQA={mode:'figma',radio,greeting};if(hasPrize){cinematic=installFigmaFilm({skip:skipEntrance||captureHero,isAudioPlaying:()=>!radio.paused||!greeting.paused});window.__siteQA.cinematic=cinematic;}const motion=installFigmaMusicMotion();music=installMusicReactivity({getRadio:()=>radio,isPaused:()=>document.body.classList.contains('motion-paused')||document.hidden,cinematic:()=>cinematic,onFrame:motion});window.__vmesteAppReady?.();
+ const hasPrize=!$('#prize').hidden;installFigmaScene({refresh:audioUI,reduced:false,cinematic:hasPrize});window.__siteQA={mode:'figma',radio,greeting};if(hasPrize){cinematic=installFigmaFilm({skip:skipEntrance||captureHero,isAudioPlaying:()=>playback.busy});window.__siteQA.cinematic=cinematic;}const motion=installFigmaMusicMotion();music=installMusicReactivity({getRadio:()=>radio,isPaused:()=>document.body.classList.contains('motion-paused')||document.hidden,cinematic:()=>cinematic,onFrame:motion});window.__vmesteAppReady?.();
 }else if(simple){
  staticScene($('#player'),audioUI);window.__siteQA={mode:'static',radio,greeting};window.__vmesteAppReady?.();
 }else{
@@ -155,7 +236,7 @@ requestAnimationFrame(tick);
 window.__siteQA={mode:useFramePlayback?'seedance-frames':'seedance-video-only',sections:$$('main > .scene').length,actors:propActors.map(a=>a.actor),rider:{idle},radio,greeting,pose:()=>pose(scrollY)};
 
 const organic=installOrganicMotion({hero,props:propActors.map(a=>a.wrapper),rider,player,skipEntrance:true,reduced:pausedMotion||captureHero,isPaused:()=>pausedMotion,ready:Promise.resolve()});
-cinematic=installCinematicIntro({hero,player,fallbackLayers:[rider,hero.querySelector('.hero-art')],sound:winterSound,getGeometry:()=>geometry,disabled:pausedMotion||captureHero||skipEntrance,onError:toast,onFallback:loadLegacyFallback,isAudioPlaying:()=>!radio.paused||!greeting.paused,onAudioStart:()=>{radioRequested=false;resumeRadio=false;radio.pause();greeting.pause();currentGreeting=-1;audioUI()}});
+cinematic=installCinematicIntro({hero,player,fallbackLayers:[rider,hero.querySelector('.hero-art')],sound:winterSound,getGeometry:()=>geometry,disabled:pausedMotion||captureHero||skipEntrance,onError:toast,onFallback:loadLegacyFallback,isAudioPlaying:()=>playback.busy,onAudioStart:()=>{playback.pause(playback.current);audioUI()}});
 measure();
 music=installMusicReactivity({radio:demoRadio,actors:propActors,isPaused:()=>pausedMotion,cinematic:()=>cinematic});
 window.__siteQA.cinematic=cinematic;window.__siteQA.sound=winterSound;
